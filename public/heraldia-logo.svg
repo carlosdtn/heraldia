@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 184" role="img" aria-labelledby="title description">
+  <title id="title">Heraldia logo</title>
+  <desc id="description">A deep green shield with a burgundy letter H and a gold border.</desc>
+  <path d="M14 12h132v91c0 35-26 57-66 69-40-12-66-34-66-69V12Z" fill="#2e4636" stroke="#a98c4b" stroke-width="8"/>
+  <path d="M31 31h98v67c0 25-17 41-49 53-32-12-49-28-49-53V31Z" fill="none" stroke="#f1eada" stroke-opacity=".28" stroke-width="3"/>
+  <path d="M48 49v72M112 49v72M48 84h64" fill="none" stroke="#6e2634" stroke-width="15" stroke-linecap="square"/>
+  <circle cx="80" cy="20" r="5" fill="#a98c4b"/>
+</svg>

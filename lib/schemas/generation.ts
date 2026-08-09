@@ -1,0 +1,67 @@
+import { z } from "zod";
+
+import { STYLE_VALUES } from "@/lib/schemas/input";
+import { surnameResearchSchema } from "@/lib/schemas/research";
+import { visualBriefSchema } from "@/lib/schemas/visual-brief";
+
+export const safeErrorSchema = z.object({
+  code: z.string(),
+  message: z.string(),
+  retryable: z.boolean(),
+});
+
+export const researchItemSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("fulfilled"),
+    surname: z.string(),
+    research: surnameResearchSchema,
+    visualBrief: visualBriefSchema,
+  }),
+  z.object({
+    status: z.literal("rejected"),
+    surname: z.string(),
+    error: safeErrorSchema,
+  }),
+]);
+
+export const researchResponseSchema = z.object({
+  results: z.array(researchItemSchema).length(1),
+  disclaimer: z.string(),
+});
+
+export const generateEmblemRequestSchema = z.object({
+  visualBrief: visualBriefSchema,
+  style: z.enum(STYLE_VALUES),
+  variationInstruction: z
+    .string()
+    .trim()
+    .max(180)
+    .refine(
+      (value) => !/(?:https?:\/\/|<|>|\{|\}|```)/i.test(value),
+      "Invalid variation instruction.",
+    )
+    .nullable()
+    .optional(),
+});
+
+export const generatedEmblemSchema = z.object({
+  surname: z.string(),
+  imageBase64: z.string().min(100),
+  mimeType: z.literal("image/png"),
+  model: z.literal("gpt-image-1"),
+  visualBrief: visualBriefSchema,
+});
+
+export const localDraftSchema = z.object({
+  version: z.literal(2),
+  createdAt: z.iso.datetime(),
+  input: z.unknown(),
+  results: z.array(researchItemSchema).length(1),
+  emblems: z.record(z.string(), generatedEmblemSchema),
+});
+
+export type SafeError = z.infer<typeof safeErrorSchema>;
+export type ResearchItem = z.infer<typeof researchItemSchema>;
+export type ResearchResponse = z.infer<typeof researchResponseSchema>;
+export type GeneratedEmblem = z.infer<typeof generatedEmblemSchema>;
+export type LocalDraft = z.infer<typeof localDraftSchema>;

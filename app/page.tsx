@@ -1,7 +1,5 @@
+import { HeraldiaApp } from "@/components/heraldia/heraldia-app";
+
 export default function Home() {
-  return (
-    <main>
-      <div>Hello world!</div>
-    </main>
-  );
+  return <HeraldiaApp />;
 }
