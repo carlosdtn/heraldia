@@ -2,13 +2,14 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ResultPanel } from "@/components/heraldia/result-panel";
 import { useI18n } from "@/components/i18n/language-provider";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { SiteFooter } from "@/components/site-footer";
 import { RateLimitModal } from "@/components/ui/rate-limit-modal";
+import { ShareReadyModal } from "@/components/ui/share-ready-modal";
 import {
   ApiRequestError,
   isRateLimitError,
@@ -118,9 +119,14 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
   const [rateLimitError, setRateLimitError] = useState<ApiRequestError | null>(
     null,
   );
+  const [sharePrompt, setSharePrompt] = useState<{
+    emblem: GeneratedEmblem;
+    style: HeraldiaStyle;
+  } | null>(null);
   const rateLimitFocusRef = useRef<HTMLElement | null>(null);
   const progressRef = useRef<HTMLElement | null>(null);
   const shouldScrollToProgressRef = useRef(false);
+  const closeSharePrompt = useCallback(() => setSharePrompt(null), []);
 
   function rememberRequestFocus() {
     rateLimitFocusRef.current =
@@ -253,6 +259,7 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
         persist(input, currentResults, next);
         return next;
       });
+      setSharePrompt({ emblem, style: input.style });
     } catch (reason) {
       if (isRateLimitError(reason)) setRateLimitError(reason);
       const key =
@@ -388,6 +395,7 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
     setForm(EMPTY_FORM);
     setResults([]);
     setEmblems({});
+    setSharePrompt(null);
     setPhase("idle");
     setStorageWarning("");
   }
@@ -637,6 +645,13 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
           returnFocus={rateLimitFocusRef.current}
           onClose={() => setRateLimitError(null)}
         />
+        {sharePrompt ? (
+          <ShareReadyModal
+            emblem={sharePrompt.emblem}
+            onClose={closeSharePrompt}
+            onCreateLink={(emblem) => shareEmblem(emblem, sharePrompt.style)}
+          />
+        ) : null}
       </div>
     </div>
   );

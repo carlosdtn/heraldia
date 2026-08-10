@@ -1,0 +1,145 @@
+.backdrop {
+  position: fixed;
+  z-index: 950;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(34, 32, 28, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  position: relative;
+  width: min(100%, 480px);
+  padding: 30px;
+  background: #fbf8f1;
+  border: 1px solid #c9bfa6;
+  border-radius: 4px;
+  box-shadow: 0 24px 80px rgba(34, 32, 28, 0.32);
+  color: #22201c;
+  text-align: center;
+}
+
+.closeButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: #56503f;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.closeButton:hover,
+.closeButton:focus-visible {
+  background: #f6f2e9;
+  border-color: #dfd6c2;
+  outline: none;
+}
+
+.eyebrow {
+  color: #6e2634;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.modal h2 {
+  margin: 10px 0 12px;
+  font-family: var(--font-garamond), serif;
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.modal > p {
+  max-width: 390px;
+  margin: 0 auto;
+  color: #56503f;
+  line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 18px;
+  border-radius: 3px;
+  font:
+    13px var(--font-archivo),
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryButton {
+  background: #2e4636;
+  border: 1px solid #2e4636;
+  color: #f6f2e9;
+}
+
+.secondaryButton {
+  background: transparent;
+  border: 1px solid #c9bfa6;
+  color: #22201c;
+}
+
+.primaryButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.error,
+.privacy {
+  display: block;
+  margin-top: 16px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.error {
+  color: #6e2634;
+}
+
+.privacy {
+  color: #7c7466;
+}
+
+@media (max-width: 520px) {
+  .backdrop {
+    align-items: end;
+    padding: 12px;
+  }
+
+  .modal {
+    padding: 28px 20px 22px;
+    border-radius: 8px;
+  }
+
+  .actions {
+    display: grid;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    width: 100%;
+  }
+}

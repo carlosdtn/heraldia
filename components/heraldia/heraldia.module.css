@@ -709,6 +709,9 @@
   justify-content: center;
   gap: 10px;
 }
+.shareAction {
+  order: -1;
+}
 .shareError {
   display: block;
   margin-top: 10px;

@@ -261,7 +261,7 @@ export function ResultPanel({
         </div>
         <figcaption className={styles.figureActions}>
           <button
-            className={styles.primaryDarkButton}
+            className={styles.secondaryButton}
             type="button"
             disabled={emblem?.status !== "ready"}
             onClick={() =>
@@ -280,7 +280,7 @@ export function ResultPanel({
           </button>
           {emblem?.status === "ready" && emblem.emblem.id ? (
             <a
-              className={styles.secondaryButton}
+              className={`${styles.primaryDarkButton} ${styles.shareAction}`}
               href={withContentLocale(
                 withLocale(
                   emblemSharePath(research.surname, emblem.emblem.id),
@@ -295,7 +295,7 @@ export function ResultPanel({
             </a>
           ) : (
             <button
-              className={styles.secondaryButton}
+              className={`${styles.primaryDarkButton} ${styles.shareAction}`}
               type="button"
               disabled={emblem?.status !== "ready" || shareStatus === "sharing"}
               onClick={() => emblem?.status === "ready" && share(emblem.emblem)}
