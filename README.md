@@ -41,6 +41,10 @@ Modern distribution, etymological origin, historical place, earliest documented 
 - Supabase Postgres for durable distributed rate limits
 - Browser-only `localStorage` persistence
 
+## Deployment
+
+The application is deployed on Vercel at [heraldia.carlostarmeno.com](https://heraldia.carlostarmeno.com). Pushing to `main` triggers a production deployment; every other branch gets a preview URL. The apex domain stays with its current registrar — only a single `CNAME` record for the `heraldia` subdomain points at Vercel.
+
 ## Local development
 
 ```bash
@@ -55,7 +59,7 @@ Set `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and a random 
 openssl rand -hex 32
 ```
 
-`SUPABASE_SERVICE_ROLE_KEY` accepts either Supabase's recommended `sb_secret_...` server key or the legacy `service_role` key. Apply `supabase/migrations/20260808000000_create_rate_limits.sql` before starting the production application. Elevated Supabase keys are server-only and must never use a `NEXT_PUBLIC_` prefix.
+`SUPABASE_SERVICE_ROLE_KEY` accepts either Supabase's recommended `sb_secret_...` server key or the legacy `service_role` key. Apply the migrations in `supabase/migrations/` in filename order before starting the production application. Elevated Supabase keys are server-only and must never use a `NEXT_PUBLIC_` prefix.
 
 For network-free development, set `HERALDIA_USE_FIXTURES=true` and `RATE_LIMIT_BACKEND=memory`. Fixture content is synthetic and is never presented as real historical research.
 
@@ -69,9 +73,27 @@ bun run typecheck
 bun run build
 ```
 
+## Research cache
+
+Surname research is public-record material and does not vary between visitors, so results are cached in Supabase and reused. A hit skips the model entirely, which removes both the per-request cost and the dominant share of the latency.
+
+The cache is keyed on the normalized surname alone. Family context is user-declared, is not evidence, and never enters the key or the stored payload — `writeCachedResearch` strips it at the boundary, and the caller's own context is re-applied on read. Entries expire after `RESEARCH_CACHE_TTL_DAYS` because every source carries a visible `retrievedAt`.
+
+The cache is an optimization, never a dependency. A missing migration, an unreachable database, or a row written by an older schema all degrade to a live model call rather than failing the request, so the code and the migration can be deployed in either order.
+
+## Cost controls
+
+Image generation dominates the running cost, so the model and quality are environment variables rather than constants. `OPENAI_IMAGE_MODEL` accepts `gpt-image-1-mini`, `gpt-image-1`, `gpt-image-1.5`, or `gpt-image-2`, and `OPENAI_IMAGE_QUALITY` accepts `low`, `medium`, or `high`. The default pairing, `gpt-image-1-mini` at `low`, costs roughly an eighth of `gpt-image-1` at `medium` for a 1024×1024 emblem. Emblems are flat, limited-palette designs, which is the shape `low` handles well.
+
+`gpt-image-1` and `gpt-image-1-mini` are scheduled for API removal on 2026-12-01. Because the model lives in the environment, migrating to `gpt-image-1.5` or `gpt-image-2` is a redeploy rather than a code change.
+
 ## Rate limits
 
-Research and image routes enforce separate daily limits per HMAC-anonymized IP. Image requests also enforce a cooldown and a concurrent-request cap. Supabase executes acquisition atomically inside Postgres, so limits remain consistent across server instances and restarts. The API fails closed when the rate-limit service is unavailable. Only short-lived HMAC identifiers and counters are retained, and rows older than seven days are deleted automatically.
+Research and image routes enforce separate daily limits per HMAC-anonymized IP, plus a per-kind cooldown and a concurrent-request cap. The image cooldown defaults to 300 seconds, so a client generates at most one emblem every five minutes on top of the daily cap.
+
+`MAX_CONCURRENT_IMAGE_REQUESTS` must stay at `1`. The cooldown is only evaluated when no lease is active, so a higher value lets that many requests through before the first cooldown window starts.
+
+Supabase executes acquisition atomically inside Postgres, so limits remain consistent across server instances and restarts. The API fails closed when the rate-limit service is unavailable. Only short-lived HMAC identifiers and counters are retained, and rows older than seven days are deleted automatically.
 
 ## Privacy
 
