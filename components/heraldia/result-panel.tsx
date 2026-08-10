@@ -24,7 +24,7 @@ type Props = {
   index: number;
   onRegenerate: () => void;
   onDownload: (emblem: GeneratedEmblem) => void;
-  onShare: (emblem: GeneratedEmblem) => Promise<void>;
+  onShare: (emblem: GeneratedEmblem) => Promise<string | null>;
 };
 
 const CONFIDENCE_KEYS: Record<
@@ -106,9 +106,9 @@ export function ResultPanel({
   onShare,
 }: Props) {
   const { t } = useI18n();
-  const [shareStatus, setShareStatus] = useState<"idle" | "sharing" | "error">(
-    "idle",
-  );
+  const [shareStatus, setShareStatus] = useState<
+    "idle" | "sharing" | "copied" | "error"
+  >("idle");
   const { research, visualBrief } = item;
   const imageUrl =
     emblem?.status === "ready"
@@ -139,8 +139,26 @@ export function ResultPanel({
   async function share(emblem: GeneratedEmblem) {
     setShareStatus("sharing");
     try {
-      await onShare(emblem);
-      setShareStatus("idle");
+      const url = await onShare(emblem);
+      if (!url) {
+        setShareStatus("idle");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        const input = document.createElement("textarea");
+        input.value = url;
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.append(input);
+        input.select();
+        const copied = document.execCommand("copy");
+        input.remove();
+        if (!copied) throw new Error("COPY_FAILED");
+      }
+      setShareStatus("copied");
+      window.setTimeout(() => setShareStatus("idle"), 3000);
     } catch {
       setShareStatus("error");
     }
@@ -287,6 +305,11 @@ export function ResultPanel({
         </figcaption>
         {shareStatus === "error" ? (
           <small className={styles.shareError}>{t("result.shareFailed")}</small>
+        ) : null}
+        {shareStatus === "copied" ? (
+          <small className={styles.shareSuccess}>
+            {t("result.linkCopied")}
+          </small>
         ) : null}
       </figure>
 

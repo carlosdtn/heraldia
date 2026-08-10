@@ -12,11 +12,10 @@ import { STYLE_LABELS } from "@/lib/schemas/input";
 import type { VisualBrief } from "@/lib/schemas/visual-brief";
 import { getEmblem } from "@/lib/storage/emblem-store";
 import { emblemIdFromParam, emblemSharePath } from "@/lib/storage/emblem-url";
-
-import { CopyLinkButton } from "./copy-link-button";
 import { EmblemInspector } from "./emblem-inspector";
 import styles from "./emblem-page.module.css";
 import { OriginMap } from "./origin-map";
+import { ShareActions } from "./share-actions";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -191,14 +190,17 @@ export default async function EmblemPage({ params }: Props) {
             </section>
           ) : null}
 
-          <div className={styles.actions}>
-            <Link
-              className={styles.primaryButton}
-              href={withLocale("/", locale)}
-            >
+          <ShareActions
+            emblemId={emblem.id}
+            imageUrl={`/api/emblem/${emblem.id}`}
+            surname={emblem.surname}
+            url={shareUrl}
+          />
+
+          <div className={styles.createAction}>
+            <Link className={styles.createLink} href={withLocale("/", locale)}>
               {t("emblem.create")}
             </Link>
-            <CopyLinkButton url={shareUrl} />
           </div>
 
           <p className={styles.disclaimer}>

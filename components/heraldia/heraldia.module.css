@@ -713,6 +713,12 @@
   color: #6e2634;
   text-align: center;
 }
+.shareSuccess {
+  display: block;
+  margin-top: 10px;
+  color: #2e4636;
+  text-align: center;
+}
 .primaryDarkButton,
 .secondaryButton {
   padding: 11px 20px;

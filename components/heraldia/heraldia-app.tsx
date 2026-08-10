@@ -30,6 +30,7 @@ import {
   STYLE_VALUES,
   surnameSlug,
 } from "@/lib/schemas/input";
+import { emblemSharePath } from "@/lib/storage/emblem-url";
 import {
   clearLocalDraft,
   loadLocalDraft,
@@ -324,7 +325,7 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
     } catch (error) {
       if (isRateLimitError(error)) {
         setRateLimitError(error);
-        return;
+        return null;
       }
       throw error;
     }
@@ -341,6 +342,10 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
       persist(buildInput(), results, next);
       return next;
     });
+    return new URL(
+      withLocale(emblemSharePath(emblem.surname, published.id), emblem.locale),
+      window.location.origin,
+    ).toString();
   }
 
   function download(emblem: GeneratedEmblem) {

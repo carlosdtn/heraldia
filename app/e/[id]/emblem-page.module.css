@@ -392,6 +392,27 @@
   cursor: pointer;
 }
 
+.actionError {
+  margin: 10px 0 0;
+  color: #6e2634;
+  font-size: 12px;
+  text-align: center;
+}
+
+.createAction {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.createLink {
+  color: #56503f;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-transform: uppercase;
+}
+
 .mapFrame {
   position: relative;
   overflow: hidden;

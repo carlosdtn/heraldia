@@ -101,6 +101,7 @@ const en = {
   "result.openShare": "Open share page",
   "result.share": "Share",
   "result.creatingLink": "Creating link…",
+  "result.linkCopied": "Share link copied",
   "result.shareFailed":
     "The share link could not be created. Please try again.",
   "result.etymology": "Etymology",
@@ -163,6 +164,9 @@ const en = {
   "emblem.create": "Create your own emblem",
   "emblem.copy": "Copy link",
   "emblem.copied": "Link copied",
+  "emblem.downloadPng": "Download PNG",
+  "emblem.downloadBackground": "Download with background",
+  "emblem.actionFailed": "The action could not be completed. Please try again.",
   "emblem.disclaimer":
     "This emblem is an original artistic interpretation inspired by the probable historical and cultural context of the surname {surname}. Sharing a surname does not establish descent from a lineage or rights to a historical coat of arms.",
 } as const;
@@ -269,6 +273,7 @@ const es: Record<MessageKey, string> = {
   "result.openShare": "Abrir página compartida",
   "result.share": "Compartir",
   "result.creatingLink": "Creando enlace…",
+  "result.linkCopied": "Enlace para compartir copiado",
   "result.shareFailed": "No se pudo crear el enlace. Inténtalo nuevamente.",
   "result.etymology": "Etimología",
   "result.probableOrigin": "Origen probable",
@@ -330,6 +335,10 @@ const es: Record<MessageKey, string> = {
   "emblem.create": "Crea tu propio emblema",
   "emblem.copy": "Copiar enlace",
   "emblem.copied": "Enlace copiado",
+  "emblem.downloadPng": "Descargar PNG",
+  "emblem.downloadBackground": "Descargar con fondo",
+  "emblem.actionFailed":
+    "No se pudo completar la acción. Inténtalo nuevamente.",
   "emblem.disclaimer":
     "Este emblema es una interpretación artística original inspirada en el probable contexto histórico y cultural del apellido {surname}. Compartir un apellido no demuestra descendencia ni derechos sobre un escudo histórico.",
 };
