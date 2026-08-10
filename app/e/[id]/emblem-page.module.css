@@ -183,6 +183,28 @@
   cursor: pointer;
 }
 
+.mapFrame {
+  position: relative;
+  overflow: hidden;
+  padding: 7px;
+  background: #fffdf8;
+  border: 1px solid #c9bfa6;
+  border-radius: 4px;
+}
+
+.mapLoading {
+  display: grid;
+  min-height: 260px;
+  place-items: center;
+  background: #e7dfcb;
+  border: 1px solid #dfd6c2;
+  border-radius: 4px;
+  color: #7c7466;
+  font:
+    16px var(--font-garamond),
+    serif;
+}
+
 .disclaimer {
   margin-top: 32px;
   padding-top: 20px;

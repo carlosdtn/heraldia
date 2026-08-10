@@ -7,6 +7,7 @@ import { getEmblem } from "@/lib/storage/emblem-store";
 
 import { CopyLinkButton } from "./copy-link-button";
 import styles from "./emblem-page.module.css";
+import { OriginMap } from "./origin-map";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -76,6 +77,13 @@ export default async function EmblemPage({ params }: Props) {
           <blockquote className={styles.rationale}>
             “{brief.rationale}”
           </blockquote>
+
+          {brief.region ? (
+            <section className={styles.section}>
+              <span className={styles.eyebrow}>Probable origin</span>
+              <OriginMap region={brief.region} />
+            </section>
+          ) : null}
 
           {brief.colors.length ? (
             <section className={styles.section}>
