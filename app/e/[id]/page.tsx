@@ -102,7 +102,9 @@ export default async function EmblemPage({ params }: Props) {
         <div className={styles.card}>
           <figure className={styles.figure}>
             <EmblemInspector
+              autoRotateLabel={t("emblem.autoRotate")}
               backLabel={t("result.originalEmblem")}
+              emblemType={brief.emblemType}
               fallbackEdgeColor={brief.colors[0]?.hex ?? "#6e2634"}
               imageAlt={`${t("result.originalEmblem")} — ${emblem.surname}`}
               imageUrl={`/api/emblem/${emblem.id}`}
@@ -110,6 +112,8 @@ export default async function EmblemPage({ params }: Props) {
                 surname: emblem.surname,
               })}
               interactionHint={t("emblem.inspectHint")}
+              rotateLeftLabel={t("emblem.rotateLeft")}
+              rotateRightLabel={t("emblem.rotateRight")}
               surname={emblem.surname}
             />
             <figcaption className={styles.caption}>

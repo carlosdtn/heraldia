@@ -135,7 +135,7 @@
 .inspectHint {
   position: absolute;
   z-index: 2;
-  bottom: 16px;
+  top: 16px;
   left: 50%;
   max-width: calc(100% - 32px);
   padding: 7px 11px;
@@ -150,6 +150,73 @@
   transform: translateX(-50%);
   backdrop-filter: blur(8px);
   pointer-events: none;
+}
+
+.inspectControls {
+  position: absolute;
+  z-index: 3;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  background: rgba(20, 22, 20, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(5, 7, 6, 0.16);
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+}
+
+.inspectIconButton,
+.inspectAutoButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  color: rgba(255, 252, 243, 0.86);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.inspectIconButton {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.inspectAutoButton {
+  flex: 0 0 auto;
+  gap: 6px;
+  width: auto;
+  padding: 0 11px;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.inspectIconButton:hover,
+.inspectAutoButton:hover,
+.inspectIconButton:focus-visible,
+.inspectAutoButton:focus-visible,
+.inspectAutoButtonActive {
+  color: #fffdf7;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.16);
+  outline: none;
+}
+
+.inspectAutoButtonActive {
+  background: rgba(246, 242, 233, 0.18);
 }
 
 .caption {
@@ -336,7 +403,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .inspectCanvas,
-  .inspectFallback {
+  .inspectFallback,
+  .inspectIconButton,
+  .inspectAutoButton {
     transition: none;
   }
 }

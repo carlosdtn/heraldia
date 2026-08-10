@@ -18,7 +18,10 @@ export async function generateEmblem(
   const env = getEnv();
   if (env.HERALDIA_USE_FIXTURES === "true") return FIXTURE_PNG;
   const prompt = buildImagePrompt(visualBrief, style, variationInstruction);
+  const background =
+    env.OPENAI_IMAGE_MODEL === "gpt-image-2" ? "opaque" : "transparent";
   const result = await getOpenAIImageClient().images.generate({
+    background,
     model: env.OPENAI_IMAGE_MODEL,
     prompt,
     size: "1024x1024",

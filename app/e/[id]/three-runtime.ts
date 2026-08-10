@@ -1,8 +1,11 @@
 export {
   ACESFilmicToneMapping,
+  BufferGeometry,
   CanvasTexture,
   Clock,
   DirectionalLight,
+  Float32BufferAttribute,
+  Group,
   HemisphereLight,
   MathUtils,
   Mesh,
@@ -13,4 +16,3 @@ export {
   Texture,
   WebGLRenderer,
 } from "three";
-export { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";

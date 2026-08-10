@@ -68,6 +68,8 @@ describe("visual policy", () => {
       "Use fewer ornaments",
     );
     expect(prompt).toContain("original artistic interpretation");
+    expect(prompt).toContain("clean outer silhouette");
+    expect(prompt).toContain("Do not add a square card");
     expect(prompt).toContain("No surname, no motto, no letters");
     expect(prompt).toContain("subordinate to every restriction");
     expect(prompt).not.toContain(

@@ -72,7 +72,7 @@ ${[...brief.materials, ...brief.patterns].join(", ") || "Restrained flat materia
 
 ${variation}
 
-Create a centered, balanced, clearly readable emblem. Use clean shapes, controlled ornamentation, and culturally appropriate visual references.
+Create a centered, balanced, clearly readable emblem. Use clean shapes, controlled ornamentation, and culturally appropriate visual references. Isolate the complete emblem with a clean outer silhouette. Use a transparent background when supported; otherwise use one plain, uniform background color that is clearly separated from the emblem. Do not add a square card, frame, scene, pedestal, or decorative backdrop.
 
 The result must be an original artistic interpretation. It must not reproduce an existing coat of arms or imply ownership, nobility, genealogy, or legal heraldic rights.
 
