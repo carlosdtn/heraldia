@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   absent,
   evidenceSourceSchema,
+  geographicPlaceOutputSchema,
   geographicPlaceSchema,
 } from "@/lib/schemas/research";
 
@@ -49,6 +50,10 @@ export const visualBriefSchema = z.object({
   avoid: z.array(z.string().max(200)).max(20),
   rationale: z.string().min(1).max(1600),
   imagePrompt: z.string().min(1).max(12_000),
+});
+
+export const visualBriefOutputSchema = visualBriefSchema.extend({
+  region: absent(geographicPlaceOutputSchema),
 });
 
 export type VisualBrief = z.infer<typeof visualBriefSchema>;

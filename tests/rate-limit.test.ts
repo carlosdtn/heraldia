@@ -81,4 +81,38 @@ describe("rate limits", () => {
       code: "COOLDOWN",
     });
   });
+
+  test("removes daily limits and cooldowns in local development only", async () => {
+    process.env.MAX_RESEARCH_REQUESTS_PER_DAY = "1";
+    process.env.IMAGE_REQUEST_COOLDOWN_SECONDS = "3600";
+    process.env.MAX_CONCURRENT_IMAGE_REQUESTS = "1";
+
+    const firstResearch = await acquireRateLimit(
+      request,
+      "research",
+      "development",
+    );
+    await firstResearch.release();
+    const secondResearch = await acquireRateLimit(
+      request,
+      "research",
+      "development",
+    );
+    await secondResearch.release();
+
+    const firstImage = await acquireRateLimit(request, "image", "development");
+    await expect(
+      acquireRateLimit(request, "image", "development"),
+    ).rejects.toMatchObject({
+      code: "CONCURRENT_LIMIT",
+    });
+    await firstImage.release();
+
+    const imageWithoutCooldown = await acquireRateLimit(
+      request,
+      "image",
+      "development",
+    );
+    await imageWithoutCooldown.release();
+  });
 });

@@ -33,6 +33,8 @@ export function absent<T extends z.ZodType>(schema: T) {
   return schema.nullable();
 }
 
+const countryCodeSchema = absent(z.string().regex(/^[A-Z]{2}$/));
+
 export const evidenceSourceSchema = z.object({
   title: z.string().min(1).max(240),
   url: evidenceUrlSchema,
@@ -52,8 +54,9 @@ export const evidenceSourceSchema = z.object({
 export const geographicPlaceSchema = z.object({
   country: absent(z.string().max(100)),
   // Default keeps cached JSON and local drafts written before this field
-  // parseable. Structured output still marks it as required for new research.
-  countryCode: absent(z.string().regex(/^[A-Z]{2}$/)).default(null),
+  // parseable. The separate model schema below makes it required for new
+  // structured output, because OpenAI strict mode rejects defaulted fields.
+  countryCode: countryCodeSchema.default(null),
   region: absent(z.string().max(120)),
   provinceOrDepartment: absent(z.string().max(120)),
   locality: absent(z.string().max(120)),
@@ -134,6 +137,36 @@ export const surnameResearchSchema = z.object({
   familyBranch: absent(declaredFamilyContextSchema),
   contradictions: z.array(z.string().max(300)).max(4),
   researchSummary: z.string().min(1).max(600),
+});
+
+// OpenAI strict structured output requires every object property in its
+// `required` array. The application schema above intentionally defaults the
+// recently-added countryCode so older cached research and local drafts remain
+// readable, but that default makes the AI SDK expose the field as optional.
+// Use strict geographic variants only at the model boundary, then parse the
+// result back through surnameResearchSchema as usual.
+export const geographicPlaceOutputSchema = geographicPlaceSchema.extend({
+  countryCode: countryCodeSchema,
+});
+const modelHistoricalReferenceSchema = historicalReferenceSchema.extend({
+  place: absent(geographicPlaceOutputSchema),
+});
+const modelDistributionEntrySchema = distributionEntrySchema.extend({
+  place: geographicPlaceOutputSchema,
+});
+const modelHeraldicReferenceSchema = heraldicReferenceSchema.extend({
+  place: absent(geographicPlaceOutputSchema),
+});
+const modelDeclaredFamilyContextSchema = declaredFamilyContextSchema.extend({
+  place: geographicPlaceOutputSchema,
+});
+
+export const surnameResearchOutputSchema = surnameResearchSchema.extend({
+  probableOrigin: supportedClaimSchema(geographicPlaceOutputSchema),
+  earliestReference: supportedClaimSchema(modelHistoricalReferenceSchema),
+  currentDistribution: z.array(modelDistributionEntrySchema).max(5),
+  heraldicReferences: z.array(modelHeraldicReferenceSchema).max(3),
+  familyBranch: absent(modelDeclaredFamilyContextSchema),
 });
 
 export type Confidence = z.infer<typeof confidenceSchema>;

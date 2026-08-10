@@ -15,7 +15,10 @@ import {
 } from "@/lib/research/research-cache";
 import type { FamilyContext } from "@/lib/schemas/input";
 import { normalizeSurnameForSearch } from "@/lib/schemas/input";
-import { surnameResearchSchema } from "@/lib/schemas/research";
+import {
+  surnameResearchOutputSchema,
+  surnameResearchSchema,
+} from "@/lib/schemas/research";
 
 function declaredFamilyBranch(familyContext: FamilyContext, locale: Locale) {
   if (
@@ -73,7 +76,7 @@ export async function researchSurname(
     tools: webSearchTools(),
     toolChoice: { type: "tool", toolName: WEB_SEARCH_TOOL_NAME },
     stopWhen: isStepCount(2),
-    output: Output.object({ schema: surnameResearchSchema }),
+    output: Output.object({ schema: surnameResearchOutputSchema }),
     // Latency, not quality, is the binding constraint here: the route has to
     // finish research and the visual brief inside 120s. Quality survives low
     // reasoning because the schema, not the model's deliberation, is what

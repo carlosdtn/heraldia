@@ -105,6 +105,7 @@ function maxConcurrent(kind: LimitKind) {
 function acquireMemoryRateLimit(
   request: Request,
   kind: LimitKind,
+  unlimited = false,
 ): RateLimitLease {
   const env = getEnv();
   const clientKey = clientRateLimitKey(request, env.RATE_LIMIT_HASH_SECRET);
@@ -126,8 +127,8 @@ function acquireMemoryRateLimit(
     bucket.active = 0;
   }
 
-  const limit = dailyLimit(kind);
-  if (bucket.count >= limit) {
+  const limit = unlimited ? Number.MAX_SAFE_INTEGER : dailyLimit(kind);
+  if (!unlimited && bucket.count >= limit) {
     const tomorrow = new Date(`${day}T00:00:00.000Z`).getTime() + 86_400_000;
     throw new RateLimitError(
       "DAILY_LIMIT",
@@ -140,7 +141,12 @@ function acquireMemoryRateLimit(
   }
   const cooldownMs = cooldownSeconds(kind) * 1000;
   const elapsed = now - bucket.lastStartedAt;
-  if (bucket.active === 0 && bucket.lastStartedAt > 0 && elapsed < cooldownMs) {
+  if (
+    !unlimited &&
+    bucket.active === 0 &&
+    bucket.lastStartedAt > 0 &&
+    elapsed < cooldownMs
+  ) {
     throw new RateLimitError(
       "COOLDOWN",
       Math.ceil((cooldownMs - elapsed) / 1000),
@@ -230,7 +236,14 @@ async function acquireSupabaseRateLimit(
 export async function acquireRateLimit(
   request: Request,
   kind: LimitKind,
+  runtimeEnvironment = process.env.NODE_ENV,
 ): Promise<RateLimitLease> {
+  // Local `next dev` should support unrestricted iteration without consuming
+  // durable production counters. Concurrency stays enforced so an accidental
+  // double click cannot start duplicate image generations and costs.
+  if (runtimeEnvironment === "development") {
+    return acquireMemoryRateLimit(request, kind, true);
+  }
   return getEnv().RATE_LIMIT_BACKEND === "memory"
     ? acquireMemoryRateLimit(request, kind)
     : acquireSupabaseRateLimit(request, kind);

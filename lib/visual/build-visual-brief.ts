@@ -14,13 +14,13 @@ import type { HeraldiaStyle } from "@/lib/schemas/input";
 import type { EvidenceSource, SurnameResearch } from "@/lib/schemas/research";
 import {
   type VisualBrief,
-  visualBriefSchema,
+  visualBriefOutputSchema,
   visualSymbolSchema,
 } from "@/lib/schemas/visual-brief";
 import { buildImagePrompt } from "@/lib/visual/build-image-prompt";
 import { enforceVisualPolicy } from "@/lib/visual/visual-policy";
 
-const briefDraftSchema = visualBriefSchema.omit({ imagePrompt: true });
+const briefDraftSchema = visualBriefOutputSchema.omit({ imagePrompt: true });
 
 // The wire schema for the model call below. Asking the model to reproduce a
 // full evidenceSourceSchema object per citation (exact title, publisher,
@@ -141,11 +141,13 @@ export async function buildVisualBrief(
   const result = await generateText({
     model: researchModel(),
     output: Output.object({ schema: modelOutputSchema }),
-    // Deliberately left at the provider default. Dropping this to "low" makes
-    // the model paraphrase and truncate the source URLs it is copying, which
-    // breaks the canonical-URL match in resolveCitations below. The brief has
-    // to reproduce evidence verbatim, and that is the part low reasoning
-    // loses.
+    // A visual brief is a bounded transformation of already-validated
+    // research, not a second research task. Low reasoning keeps it inside the
+    // route budget. If it copies a URL inaccurately, resolveCitations drops it
+    // instead of trusting it, so latency does not weaken the evidence policy.
+    reasoning: "low",
+    maxOutputTokens: 5_000,
+    providerOptions: { openai: { textVerbosity: "low" } },
     abortSignal: AbortSignal.timeout(45_000),
     maxRetries: 1,
     system: `You create culturally appropriate visual briefs from validated surname research. Write every generated name, description, meaning, rationale, and explanation in ${locale === "es" ? "Spanish" : "English"}. Use only supplied evidence. Keep surname origin, current distribution, user-declared family branch, lineage-specific heraldry, and the new artistic emblem separate. Do not imply genealogy, nobility, or heraldic rights. Never default to a European shield; prefer a seal, medallion, geometric, textile, or modern emblem unless the evidence supports a heraldic visual tradition. For each symbol, citedSourceUrls must be exact URL strings copied verbatim from a source already present in the research -- reuse the url field exactly, character for character. If no supplied source supports a symbol, leave citedSourceUrls empty; never invent, paraphrase, or leave a placeholder URL.`,
