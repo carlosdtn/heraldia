@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { VisualBrief } from "@/lib/schemas/visual-brief";
+import { DEFAULT_FRONT_ROTATION, frontOrbitAt } from "./emblem-motion";
 import styles from "./emblem-page.module.css";
 import { extractEmblemSilhouette } from "./emblem-silhouette";
 
@@ -10,7 +11,6 @@ const TEXTURE_SIZE = 1024;
 const MASK_SIZE = 256;
 const EMBLEM_SIZE = 3.2;
 const EMBLEM_DEPTH = 0.22;
-const AUTO_ROTATE_SPEED = 0.055;
 
 type ThreeRuntime = typeof import("./three-runtime");
 type EmblemType = VisualBrief["emblemType"];
@@ -456,8 +456,8 @@ export function EmblemInspector({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<SceneControls | null>(null);
-  const autoRotateRef = useRef(false);
-  const [autoRotate, setAutoRotate] = useState(false);
+  const autoRotateRef = useRef(true);
+  const [autoRotate, setAutoRotate] = useState(true);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -544,7 +544,11 @@ export function EmblemInspector({
         emblem.add(new THREE.Mesh(geometries.edge, edgeMaterial));
         emblem.add(new THREE.Mesh(geometries.front, frontMaterial));
         emblem.add(new THREE.Mesh(geometries.back, backMaterial));
-        emblem.rotation.set(-0.09, -0.24, 0.015);
+        emblem.rotation.set(
+          DEFAULT_FRONT_ROTATION.x,
+          DEFAULT_FRONT_ROTATION.y,
+          0.015,
+        );
         scene.add(emblem);
 
         scene.add(new THREE.HemisphereLight(0xfff7e5, 0x17221b, 2.3));
@@ -561,6 +565,7 @@ export function EmblemInspector({
         let pointerX = 0;
         let pointerY = 0;
         let animationFrame = 0;
+        let orbitElapsed = 0;
         let visible = true;
 
         controlsRef.current = {
@@ -618,8 +623,8 @@ export function EmblemInspector({
           } else if (event.key === "ArrowDown") {
             targetX = Math.min(0.7, targetX + step);
           } else if (event.key === "Escape") {
-            targetX = -0.09;
-            targetY = -0.24;
+            targetX = DEFAULT_FRONT_ROTATION.x;
+            targetY = DEFAULT_FRONT_ROTATION.y;
           } else return;
           event.preventDefault();
         };
@@ -638,11 +643,16 @@ export function EmblemInspector({
             return;
           }
           const delta = Math.min(clock.getDelta(), 0.05);
+          let orbitX = 0;
+          let orbitY = 0;
           if (autoRotateRef.current && !dragging) {
-            targetY += delta * AUTO_ROTATE_SPEED;
+            orbitElapsed += delta;
+            const orbit = frontOrbitAt(orbitElapsed);
+            orbitX = orbit.x;
+            orbitY = orbit.y;
           }
-          emblem.rotation.x += (targetX - emblem.rotation.x) * 0.09;
-          emblem.rotation.y += (targetY - emblem.rotation.y) * 0.09;
+          emblem.rotation.x += (targetX + orbitX - emblem.rotation.x) * 0.09;
+          emblem.rotation.y += (targetY + orbitY - emblem.rotation.y) * 0.09;
           renderer.render(scene, camera);
         };
         render();
