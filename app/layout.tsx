@@ -15,10 +15,24 @@ const mono = IBM_Plex_Mono({
   weight: "400",
 });
 
+const description =
+  "Research the probable historical, linguistic, and geographic context of a surname and create an original artistic emblem.";
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://heraldia.carlostarmeno.com";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Heraldia — One surname. A visual history.",
-  description:
-    "Research the probable historical, linguistic, and geographic context of a surname and create an original artistic emblem.",
+  description,
+  openGraph: {
+    title: "Heraldia — One surname. A visual history.",
+    description,
+    url: siteUrl,
+    siteName: "Heraldia",
+    type: "website",
+  },
+  twitter: { card: "summary", title: "Heraldia", description },
 };
 
 export default function RootLayout({
