@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -108,6 +109,7 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
     t("loading.brief"),
   ];
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [familyContextOpen, setFamilyContextOpen] = useState(false);
   const [results, setResults] = useState<ResearchItem[]>([]);
   const [emblems, setEmblems] = useState<Record<string, EmblemState>>({});
   const [phase, setPhase] = useState<
@@ -143,6 +145,14 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
       const parsedInput = heraldiaInputSchema.safeParse(draft.input);
       if (parsedInput.success) {
         const input = parsedInput.data;
+        setFamilyContextOpen(
+          Boolean(
+            input.familyContext.countryOrRegion ||
+              input.familyContext.provinceOrDepartment ||
+              input.familyContext.locality ||
+              input.familyContext.approximatePeriod,
+          ),
+        );
         setForm({
           surname: input.surname,
           countryOrRegion: input.familyContext.countryOrRegion || "",
@@ -393,6 +403,7 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
   function clearDraft() {
     void clearLocalDraft();
     setForm(EMPTY_FORM);
+    setFamilyContextOpen(false);
     setResults([]);
     setEmblems({});
     setSharePrompt(null);
@@ -446,7 +457,7 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
         </section>
 
         <section className={styles.formCard} aria-label={t("form.aria")}>
-          <div className={styles.formGrid}>
+          <div className={`${styles.formGrid} ${styles.surnameGrid}`}>
             <label>
               <span>{t("form.surname")}</span>
               <input
@@ -458,50 +469,86 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
                 maxLength={60}
               />
             </label>
-            <label>
-              <span>{t("form.country")}</span>
-              <input
-                value={form.countryOrRegion}
-                onChange={(event) =>
-                  setForm({ ...form, countryOrRegion: event.target.value })
-                }
-                placeholder={t("form.countryPlaceholder")}
-                maxLength={80}
+          </div>
+
+          <div className={styles.contextDisclosure}>
+            <button
+              type="button"
+              className={styles.contextToggle}
+              aria-expanded={familyContextOpen}
+              aria-controls="family-context-fields"
+              onClick={() => setFamilyContextOpen((current) => !current)}
+            >
+              <span className={styles.contextToggleLabel}>
+                {t("form.familyContextTitle")}
+              </span>
+              <small>{t("form.optional")}</small>
+              <ChevronDown
+                aria-hidden="true"
+                size={18}
+                className={familyContextOpen ? styles.contextChevronOpen : ""}
               />
-            </label>
-            <label>
-              <span>{t("form.province")}</span>
-              <input
-                value={form.provinceOrDepartment}
-                onChange={(event) =>
-                  setForm({ ...form, provinceOrDepartment: event.target.value })
-                }
-                placeholder={t("form.provincePlaceholder")}
-                maxLength={80}
-              />
-            </label>
-            <label>
-              <span>{t("form.locality")}</span>
-              <input
-                value={form.locality}
-                onChange={(event) =>
-                  setForm({ ...form, locality: event.target.value })
-                }
-                placeholder={t("form.localityPlaceholder")}
-                maxLength={80}
-              />
-            </label>
-            <label>
-              <span>{t("form.period")}</span>
-              <input
-                value={form.approximatePeriod}
-                onChange={(event) =>
-                  setForm({ ...form, approximatePeriod: event.target.value })
-                }
-                placeholder={t("form.periodPlaceholder")}
-                maxLength={40}
-              />
-            </label>
+            </button>
+            {familyContextOpen ? (
+              <div id="family-context-fields" className={styles.contextFields}>
+                <p>{t("form.familyContextHint")}</p>
+                <div className={styles.formGrid}>
+                  <label>
+                    <span>{t("form.country")}</span>
+                    <input
+                      value={form.countryOrRegion}
+                      onChange={(event) =>
+                        setForm({
+                          ...form,
+                          countryOrRegion: event.target.value,
+                        })
+                      }
+                      placeholder={t("form.countryPlaceholder")}
+                      maxLength={80}
+                    />
+                  </label>
+                  <label>
+                    <span>{t("form.province")}</span>
+                    <input
+                      value={form.provinceOrDepartment}
+                      onChange={(event) =>
+                        setForm({
+                          ...form,
+                          provinceOrDepartment: event.target.value,
+                        })
+                      }
+                      placeholder={t("form.provincePlaceholder")}
+                      maxLength={80}
+                    />
+                  </label>
+                  <label>
+                    <span>{t("form.locality")}</span>
+                    <input
+                      value={form.locality}
+                      onChange={(event) =>
+                        setForm({ ...form, locality: event.target.value })
+                      }
+                      placeholder={t("form.localityPlaceholder")}
+                      maxLength={80}
+                    />
+                  </label>
+                  <label>
+                    <span>{t("form.period")}</span>
+                    <input
+                      value={form.approximatePeriod}
+                      onChange={(event) =>
+                        setForm({
+                          ...form,
+                          approximatePeriod: event.target.value,
+                        })
+                      }
+                      placeholder={t("form.periodPlaceholder")}
+                      maxLength={40}
+                    />
+                  </label>
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <fieldset>

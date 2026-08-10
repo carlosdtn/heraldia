@@ -126,6 +126,9 @@
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 18px;
 }
+.surnameGrid {
+  max-width: 480px;
+}
 .formGrid label {
   display: grid;
   gap: 7px;
@@ -147,6 +150,56 @@
   color: #22201c;
   font-family: var(--font-garamond), serif;
   font-size: 19px;
+}
+.contextDisclosure {
+  margin-top: 18px;
+  border-top: 1px solid #dfd6c2;
+  border-bottom: 1px solid #dfd6c2;
+}
+.contextToggle {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  width: 100%;
+  padding: 14px 0;
+  background: transparent;
+  border: 0;
+  color: #2e4636;
+  cursor: pointer;
+  text-align: left;
+}
+.contextToggleLabel {
+  font:
+    500 14px var(--font-archivo),
+    sans-serif;
+}
+.contextToggle small {
+  margin-left: 10px;
+  padding: 3px 7px;
+  background: #e7dfcb;
+  border-radius: 999px;
+  color: #6f685b;
+  font:
+    10px var(--font-archivo),
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.contextToggle svg {
+  justify-self: end;
+  transition: transform 180ms ease;
+}
+.contextToggle .contextChevronOpen {
+  transform: rotate(180deg);
+}
+.contextFields {
+  padding: 2px 0 18px;
+}
+.contextFields > p {
+  margin: 0 0 16px;
+  color: #7c7466;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .formCard fieldset {
   margin: 22px 0 0;
