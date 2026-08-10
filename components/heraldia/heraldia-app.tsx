@@ -26,6 +26,7 @@ import {
   type HeraldiaStyle,
   heraldiaInputSchema,
   STYLE_VALUES,
+  surnameSlug,
 } from "@/lib/schemas/input";
 import {
   clearLocalDraft,
@@ -112,30 +113,37 @@ export function HeraldiaApp() {
   );
 
   useEffect(() => {
-    const draft = loadLocalDraft();
-    if (!draft) return;
-    const parsedInput = heraldiaInputSchema.safeParse(draft.input);
-    if (parsedInput.success) {
-      const input = parsedInput.data;
-      setForm({
-        surname: input.surname,
-        countryOrRegion: input.familyContext.countryOrRegion || "",
-        provinceOrDepartment: input.familyContext.provinceOrDepartment || "",
-        locality: input.familyContext.locality || "",
-        approximatePeriod: input.familyContext.approximatePeriod || "",
-        style: input.style,
-      });
+    let cancelled = false;
+    async function restoreDraft() {
+      const draft = await loadLocalDraft();
+      if (!draft || cancelled) return;
+      const parsedInput = heraldiaInputSchema.safeParse(draft.input);
+      if (parsedInput.success) {
+        const input = parsedInput.data;
+        setForm({
+          surname: input.surname,
+          countryOrRegion: input.familyContext.countryOrRegion || "",
+          provinceOrDepartment: input.familyContext.provinceOrDepartment || "",
+          locality: input.familyContext.locality || "",
+          approximatePeriod: input.familyContext.approximatePeriod || "",
+          style: input.style,
+        });
+      }
+      setResults(draft.results);
+      setEmblems(
+        Object.fromEntries(
+          Object.entries(draft.emblems).map(([surname, emblem]) => [
+            surname,
+            { status: "ready", emblem },
+          ]),
+        ),
+      );
+      setPhase("done");
     }
-    setResults(draft.results);
-    setEmblems(
-      Object.fromEntries(
-        Object.entries(draft.emblems).map(([surname, emblem]) => [
-          surname,
-          { status: "ready", emblem },
-        ]),
-      ),
-    );
-    setPhase("done");
+    void restoreDraft();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -170,14 +178,14 @@ export function HeraldiaApp() {
         state.status === "ready" ? [[surname, state.emblem]] : [],
       ),
     );
-    const saved = saveLocalDraft({
-      version: 2,
+    void saveLocalDraft({
       createdAt: new Date().toISOString(),
       input,
       results: nextResults,
       emblems: ready,
+    }).then((saved) => {
+      setStorageWarning(saved ? "" : t("results.storageWarning"));
     });
-    setStorageWarning(saved ? "" : t("results.storageWarning"));
   }
 
   async function generateOne(
@@ -319,13 +327,13 @@ export function HeraldiaApp() {
     const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `heraldia-${emblem.surname.toLocaleLowerCase("en")}.png`;
+    anchor.download = `heraldia-${surnameSlug(emblem.surname)}.png`;
     anchor.click();
     URL.revokeObjectURL(url);
   }
 
   function clearDraft() {
-    clearLocalDraft();
+    void clearLocalDraft();
     setForm(EMPTY_FORM);
     setResults([]);
     setEmblems({});

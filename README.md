@@ -40,7 +40,7 @@ Modern distribution, etymological origin, historical place, earliest documented 
 - React Leaflet with OpenStreetMap and CARTO tiles
 - Supabase Postgres and Storage for rate limits, shared research, canonical
   image reuse, and explicitly published emblem links
-- Browser `localStorage` for the current draft
+- Browser `localStorage` for draft metadata and IndexedDB for local PNG blobs
 
 ## Deployment
 
@@ -108,6 +108,9 @@ Supabase executes acquisition atomically inside Postgres, so limits remain consi
   chooses **Share**. Publishing creates an immutable public link and stores the
   PNG in a private Supabase Storage bucket; Postgres stores only its object path
   identity and structured visual brief.
+- Draft metadata never contains a base64 PNG. Published images restore from
+  their server URL; an IndexedDB blob remains the local fallback and keeps
+  unpublished variations private.
 - Supabase also stores HMAC-anonymized rate-limit identifiers and counters, not
   raw IP addresses.
 - Drafts remain in the visitor's browser and can be cleared from the interface.

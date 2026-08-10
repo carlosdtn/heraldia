@@ -39,7 +39,8 @@ const copy = {
       {
         title: "Data kept in the browser",
         paragraphs: [
-          "The current draft may be saved in localStorage so it can be restored after a refresh. Starting a new search clears that local draft only; it does not delete a public link that was already created.",
+          "The current draft's research and metadata may be saved in localStorage. PNG files are kept as local blobs in IndexedDB instead of base64 text. If an emblem was shared, Heraldia first attempts to restore it from its public URL and uses the local blob as a fallback.",
+          "Starting a new search clears the local draft and its image blobs only; it does not delete a public link that was already created.",
         ],
       },
       {
@@ -91,7 +92,8 @@ const copy = {
       {
         title: "Datos guardados en el navegador",
         paragraphs: [
-          "El borrador actual puede guardarse en localStorage para restaurarlo después de recargar. Iniciar una nueva búsqueda elimina únicamente ese borrador local; no borra un enlace público creado previamente.",
+          "La investigación y los metadatos del borrador actual pueden guardarse en localStorage. Los PNG se conservan como blobs locales en IndexedDB, no como texto base64. Si un emblema fue compartido, Heraldia primero intenta restaurarlo desde su URL pública y usa el blob local como respaldo.",
+          "Iniciar una nueva búsqueda elimina el borrador local y sus blobs de imagen únicamente; no borra un enlace público creado previamente.",
         ],
       },
       {

@@ -53,7 +53,7 @@ export const generateEmblemRequestSchema = z.object({
 
 export const generatedEmblemSchema = z.object({
   surname: z.string(),
-  imageBase64: z.string().min(100),
+  imageBase64: z.string().min(80),
   mimeType: z.literal("image/png"),
   // Informational label echoed back to the client. Kept as a plain string so a
   // draft saved under an older image model still parses after a model switch.
@@ -68,18 +68,22 @@ export const generatedEmblemSchema = z.object({
 export const publishEmblemRequestSchema = generatedEmblemSchema
   .omit({ id: true })
   .extend({
-    imageBase64: z.string().min(100).max(7_000_000),
+    imageBase64: z.string().min(80).max(7_000_000),
     style: z.enum(STYLE_VALUES),
   });
 
 export const publishEmblemResponseSchema = z.object({ id: z.uuid() });
 
+export const localDraftEmblemSchema = generatedEmblemSchema
+  .omit({ imageBase64: true })
+  .extend({ imageKey: z.string().min(1).nullable() });
+
 export const localDraftSchema = z.object({
-  version: z.literal(2),
+  version: z.literal(3),
   createdAt: z.iso.datetime(),
   input: z.unknown(),
   results: z.array(researchItemSchema).length(1),
-  emblems: z.record(z.string(), generatedEmblemSchema),
+  emblems: z.record(z.string(), localDraftEmblemSchema),
 });
 
 export type SafeError = z.infer<typeof safeErrorSchema>;
