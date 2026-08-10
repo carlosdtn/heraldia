@@ -1,9 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  clampCameraDistance,
+  DEFAULT_CAMERA_DISTANCE,
   DEFAULT_FRONT_ROTATION,
   FRONT_ORBIT_PERIOD_SECONDS,
   frontOrbitAt,
+  MAX_CAMERA_DISTANCE,
+  MIN_CAMERA_DISTANCE,
 } from "@/app/e/[id]/emblem-motion";
 
 describe("default emblem motion", () => {
@@ -25,5 +29,12 @@ describe("default emblem motion", () => {
         ({ y }) => Math.abs(DEFAULT_FRONT_ROTATION.y + y) < Math.PI / 2,
       ),
     ).toBe(true);
+  });
+
+  test("keeps zoom within useful bounds around the default distance", () => {
+    expect(DEFAULT_CAMERA_DISTANCE).toBeGreaterThan(MIN_CAMERA_DISTANCE);
+    expect(DEFAULT_CAMERA_DISTANCE).toBeLessThan(MAX_CAMERA_DISTANCE);
+    expect(clampCameraDistance(0)).toBe(MIN_CAMERA_DISTANCE);
+    expect(clampCameraDistance(100)).toBe(MAX_CAMERA_DISTANCE);
   });
 });

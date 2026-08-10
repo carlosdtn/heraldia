@@ -3,7 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { VisualBrief } from "@/lib/schemas/visual-brief";
-import { DEFAULT_FRONT_ROTATION, frontOrbitAt } from "./emblem-motion";
+import {
+  CAMERA_ZOOM_STEP,
+  clampCameraDistance,
+  DEFAULT_CAMERA_DISTANCE,
+  DEFAULT_FRONT_ROTATION,
+  frontOrbitAt,
+} from "./emblem-motion";
 import styles from "./emblem-page.module.css";
 import { extractEmblemSilhouette } from "./emblem-silhouette";
 
@@ -16,6 +22,7 @@ type ThreeRuntime = typeof import("./three-runtime");
 type EmblemType = VisualBrief["emblemType"];
 type SceneControls = {
   rotateBy: (radians: number) => void;
+  zoomBy: (distance: number) => void;
 };
 type Silhouette = {
   canvas: HTMLCanvasElement;
@@ -438,6 +445,8 @@ type Props = {
   rotateLeftLabel: string;
   rotateRightLabel: string;
   surname: string;
+  zoomInLabel: string;
+  zoomOutLabel: string;
 };
 
 export function EmblemInspector({
@@ -452,6 +461,8 @@ export function EmblemInspector({
   rotateLeftLabel,
   rotateRightLabel,
   surname,
+  zoomInLabel,
+  zoomOutLabel,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -497,7 +508,7 @@ export function EmblemInspector({
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-        camera.position.set(0, 0, 6.55);
+        camera.position.set(0, 0, DEFAULT_CAMERA_DISTANCE);
 
         const silhouette = createSilhouette(image, emblemType);
         const sampledColor = sampleSilhouetteEdgeColor(
@@ -561,6 +572,7 @@ export function EmblemInspector({
 
         let targetX = emblem.rotation.x;
         let targetY = emblem.rotation.y;
+        let targetCameraDistance = DEFAULT_CAMERA_DISTANCE;
         let dragging = false;
         let pointerX = 0;
         let pointerY = 0;
@@ -571,6 +583,11 @@ export function EmblemInspector({
         controlsRef.current = {
           rotateBy(radians) {
             targetY += radians;
+          },
+          zoomBy(distance) {
+            targetCameraDistance = clampCameraDistance(
+              targetCameraDistance + distance,
+            );
           },
         };
 
@@ -614,6 +631,12 @@ export function EmblemInspector({
           }
           activeCanvas.classList.remove(styles.inspectCanvasDragging);
         };
+        const onWheel = (event: WheelEvent) => {
+          event.preventDefault();
+          targetCameraDistance = clampCameraDistance(
+            targetCameraDistance + event.deltaY * 0.0035,
+          );
+        };
         const onKeyDown = (event: KeyboardEvent) => {
           const step = event.shiftKey ? 0.35 : 0.16;
           if (event.key === "ArrowLeft") targetY -= step;
@@ -622,9 +645,26 @@ export function EmblemInspector({
             targetX = Math.max(-0.7, targetX - step);
           } else if (event.key === "ArrowDown") {
             targetX = Math.min(0.7, targetX + step);
+          } else if (
+            event.key === "+" ||
+            event.key === "=" ||
+            event.key === "Add"
+          ) {
+            targetCameraDistance = clampCameraDistance(
+              targetCameraDistance - CAMERA_ZOOM_STEP,
+            );
+          } else if (
+            event.key === "-" ||
+            event.key === "_" ||
+            event.key === "Subtract"
+          ) {
+            targetCameraDistance = clampCameraDistance(
+              targetCameraDistance + CAMERA_ZOOM_STEP,
+            );
           } else if (event.key === "Escape") {
             targetX = DEFAULT_FRONT_ROTATION.x;
             targetY = DEFAULT_FRONT_ROTATION.y;
+            targetCameraDistance = DEFAULT_CAMERA_DISTANCE;
           } else return;
           event.preventDefault();
         };
@@ -634,6 +674,7 @@ export function EmblemInspector({
         activeCanvas.addEventListener("pointerup", endPointer);
         activeCanvas.addEventListener("pointercancel", endPointer);
         activeCanvas.addEventListener("keydown", onKeyDown);
+        activeCanvas.addEventListener("wheel", onWheel, { passive: false });
 
         const clock = new THREE.Clock();
         const render = () => {
@@ -653,6 +694,7 @@ export function EmblemInspector({
           }
           emblem.rotation.x += (targetX + orbitX - emblem.rotation.x) * 0.09;
           emblem.rotation.y += (targetY + orbitY - emblem.rotation.y) * 0.09;
+          camera.position.z += (targetCameraDistance - camera.position.z) * 0.1;
           renderer.render(scene, camera);
         };
         render();
@@ -668,6 +710,7 @@ export function EmblemInspector({
           activeCanvas.removeEventListener("pointerup", endPointer);
           activeCanvas.removeEventListener("pointercancel", endPointer);
           activeCanvas.removeEventListener("keydown", onKeyDown);
+          activeCanvas.removeEventListener("wheel", onWheel);
           geometries.front.dispose();
           geometries.back.dispose();
           geometries.edge.dispose();
@@ -693,6 +736,11 @@ export function EmblemInspector({
 
   const rotate = (radians: number) => {
     controlsRef.current?.rotateBy(radians);
+    canvasRef.current?.focus();
+  };
+
+  const zoom = (distance: number) => {
+    controlsRef.current?.zoomBy(distance);
     canvasRef.current?.focus();
   };
 
@@ -749,6 +797,26 @@ export function EmblemInspector({
               type="button"
             >
               <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <div className={styles.inspectZoomControls}>
+            <button
+              aria-label={zoomInLabel}
+              className={`${styles.inspectIconButton} ${styles.inspectZoomButton}`}
+              onClick={() => zoom(-CAMERA_ZOOM_STEP)}
+              title={zoomInLabel}
+              type="button"
+            >
+              <span aria-hidden="true">+</span>
+            </button>
+            <button
+              aria-label={zoomOutLabel}
+              className={`${styles.inspectIconButton} ${styles.inspectZoomButton}`}
+              onClick={() => zoom(CAMERA_ZOOM_STEP)}
+              title={zoomOutLabel}
+              type="button"
+            >
+              <span aria-hidden="true">−</span>
             </button>
           </div>
         </>

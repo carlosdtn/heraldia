@@ -115,6 +115,8 @@ export default async function EmblemPage({ params }: Props) {
               rotateLeftLabel={t("emblem.rotateLeft")}
               rotateRightLabel={t("emblem.rotateRight")}
               surname={emblem.surname}
+              zoomInLabel={t("emblem.zoomIn")}
+              zoomOutLabel={t("emblem.zoomOut")}
             />
             <figcaption className={styles.caption}>
               {t("result.originalEmblem")} ·{" "}

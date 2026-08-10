@@ -169,6 +169,22 @@
   backdrop-filter: blur(10px);
 }
 
+.inspectZoomControls {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: 16px;
+  display: grid;
+  gap: 3px;
+  padding: 4px;
+  background: rgba(20, 22, 20, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(5, 7, 6, 0.16);
+  transform: translateY(-50%);
+  backdrop-filter: blur(10px);
+}
+
 .inspectIconButton,
 .inspectAutoButton {
   display: inline-flex;
@@ -191,6 +207,11 @@
 .inspectIconButton {
   font-size: 19px;
   line-height: 1;
+}
+
+.inspectZoomButton {
+  min-width: 32px;
+  height: 32px;
 }
 
 .inspectAutoButton {
