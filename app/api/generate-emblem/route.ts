@@ -74,6 +74,7 @@ export async function POST(request: Request) {
         visualBrief: input.visualBrief,
         model,
         imageBase64,
+        locale: input.locale,
       });
     }
     return NextResponse.json(

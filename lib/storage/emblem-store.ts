@@ -2,7 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
-
+import type { Locale } from "@/lib/i18n/messages";
 import {
   type HeraldiaStyle,
   normalizeSurnameForSearch,
@@ -22,6 +22,7 @@ const emblemRowSchema = z.object({
   visual_brief: visualBriefSchema,
   model: z.string(),
   emblem_kind: z.enum(["canonical", "personal"]),
+  content_locale: z.enum(["en", "es"]).nullable(),
   shareable_at: z.iso.datetime({ offset: true }).nullable(),
   created_at: z.iso.datetime({ offset: true }),
 });
@@ -42,6 +43,7 @@ async function insertEmblem(input: {
   model: string;
   imageBase64: string;
   kind: "canonical" | "personal";
+  locale: Locale;
   shareableAt: string | null;
 }): Promise<string | null> {
   try {
@@ -55,6 +57,7 @@ async function insertEmblem(input: {
         visual_brief: input.visualBrief,
         model: input.model,
         emblem_kind: input.kind,
+        content_locale: input.locale,
         shareable_at: input.shareableAt,
       })
       .select("id")
@@ -124,7 +127,7 @@ export async function findCanonicalEmblem(
     const { data, error } = await createSupabaseAdmin()
       .from("heraldia_emblems")
       .select(
-        "id, surname, style, visual_brief, model, emblem_kind, shareable_at, created_at",
+        "id, surname, style, visual_brief, model, emblem_kind, content_locale, shareable_at, created_at",
       )
       .eq("normalized_surname", normalizedSurname)
       .eq("style", style)
@@ -146,7 +149,7 @@ async function fetchEmblemRow(id: string): Promise<EmblemRecord | null> {
     const { data, error } = await createSupabaseAdmin()
       .from("heraldia_emblems")
       .select(
-        "id, surname, style, visual_brief, model, emblem_kind, shareable_at, created_at",
+        "id, surname, style, visual_brief, model, emblem_kind, content_locale, shareable_at, created_at",
       )
       .eq("id", id)
       .not("shareable_at", "is", null)

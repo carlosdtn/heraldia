@@ -413,6 +413,176 @@
   text-transform: uppercase;
 }
 
+.researchDetails {
+  margin-top: 44px;
+  padding-top: 40px;
+  border-top: 1px solid #dfd6c2;
+}
+
+.researchHeader {
+  max-width: 600px;
+  margin: 0 auto 28px;
+  text-align: center;
+}
+
+.researchHeader > span {
+  color: #6e2634;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.researchHeader h2 {
+  margin: 8px 0 12px;
+  font-family: var(--font-garamond), serif;
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.researchHeader p {
+  margin: 0;
+  color: #56503f;
+  font-family: var(--font-garamond), serif;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.researchHeader a {
+  display: inline-block;
+  margin-top: 16px;
+  color: #2e4636;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-underline-offset: 4px;
+  text-transform: uppercase;
+}
+
+.researchClaimGrid {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  background: #dfd6c2;
+  border: 1px solid #dfd6c2;
+  border-radius: 4px;
+}
+
+.researchClaim {
+  padding: 20px 22px;
+  background: #f6f2e9;
+}
+
+.researchClaimHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.researchClaimHeading h3 {
+  margin: 0;
+  color: #6e2634;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.researchClaimHeading span {
+  color: #7c7466;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.researchClaim > p {
+  margin: 10px 0 5px;
+  font-family: var(--font-garamond), serif;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.researchClaim > small,
+.researchReference small {
+  color: #7c7466;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.researchSection,
+.researchWarning {
+  margin-top: 28px;
+}
+
+.researchPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.researchPills span {
+  padding: 7px 11px;
+  background: #f6f2e9;
+  border: 1px solid #dfd6c2;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.researchDistribution,
+.researchSources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.researchDistribution li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #dfd6c2;
+}
+
+.researchDistribution li > span {
+  color: #6e2634;
+  font-size: 11px;
+}
+
+.researchDistribution p {
+  margin: 0;
+  color: #3a362d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.researchWarning {
+  padding: 18px;
+  background: rgba(110, 38, 52, 0.045);
+  border: 1px solid rgba(110, 38, 52, 0.2);
+}
+
+.researchWarning p,
+.researchReference p {
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.researchReference {
+  padding: 14px 0;
+  border-bottom: 1px solid #dfd6c2;
+}
+
+.researchSources li {
+  padding: 8px 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.researchSources a {
+  color: #2e4636;
+  text-underline-offset: 3px;
+}
+
 .mapFrame {
   position: relative;
   overflow: hidden;

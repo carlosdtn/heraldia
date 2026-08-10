@@ -63,6 +63,7 @@ export type Database = {
           visual_brief: unknown;
           model: string;
           emblem_kind: "canonical" | "personal";
+          content_locale: "en" | "es" | null;
           shareable_at: string | null;
           created_at: string;
         };
@@ -74,6 +75,7 @@ export type Database = {
           visual_brief: unknown;
           model: string;
           emblem_kind?: "canonical" | "personal";
+          content_locale?: "en" | "es" | null;
           shareable_at?: string | null;
           created_at?: string;
         };
@@ -84,6 +86,7 @@ export type Database = {
           visual_brief?: unknown;
           model?: string;
           emblem_kind?: "canonical" | "personal";
+          content_locale?: "en" | "es" | null;
           shareable_at?: string | null;
           created_at?: string;
         };

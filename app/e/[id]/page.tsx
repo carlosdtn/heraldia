@@ -5,19 +5,24 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { SiteFooter } from "@/components/site-footer";
 import { CountryFlag } from "@/components/ui/country-flag";
-import type { MessageKey } from "@/lib/i18n/messages";
+import { isLocale, type MessageKey } from "@/lib/i18n/messages";
 import { getServerTranslator } from "@/lib/i18n/server";
-import { withLocale } from "@/lib/i18n/url";
-import { STYLE_LABELS } from "@/lib/schemas/input";
+import { withContentLocale, withLocale } from "@/lib/i18n/url";
+import { getSurnamePageByNormalizedSurname } from "@/lib/research/surname-pages";
+import { normalizeSurnameForSearch, STYLE_LABELS } from "@/lib/schemas/input";
 import type { VisualBrief } from "@/lib/schemas/visual-brief";
 import { getEmblem } from "@/lib/storage/emblem-store";
 import { emblemIdFromParam, emblemSharePath } from "@/lib/storage/emblem-url";
 import { EmblemInspector } from "./emblem-inspector";
 import styles from "./emblem-page.module.css";
 import { OriginMap } from "./origin-map";
+import { ResearchDetails } from "./research-details";
 import { ShareActions } from "./share-actions";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ content?: string | string[] }>;
+};
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://heraldia.carlostarmeno.com";
@@ -74,7 +79,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function EmblemPage({ params }: Props) {
+export default async function EmblemPage({ params, searchParams }: Props) {
   const { locale, t } = await getServerTranslator();
   const { id } = await params;
   const emblemId = emblemIdFromParam(id);
@@ -82,12 +87,34 @@ export default async function EmblemPage({ params }: Props) {
   if (!emblem) notFound();
 
   const sharePath = emblemSharePath(emblem.surname, emblem.id);
-  if (`/e/${id}` !== sharePath)
-    permanentRedirect(withLocale(sharePath, locale));
+  const requestedContentLocale = (await searchParams).content;
+  const hasRequestedContentLocale =
+    typeof requestedContentLocale === "string" &&
+    isLocale(requestedContentLocale);
+  const legacyContentLocale =
+    typeof requestedContentLocale === "string" &&
+    isLocale(requestedContentLocale)
+      ? requestedContentLocale
+      : locale;
+  const contentLocale = emblem.content_locale ?? legacyContentLocale;
+  const localizedSharePath = withContentLocale(
+    withLocale(sharePath, locale),
+    contentLocale,
+  );
+  if (
+    `/e/${id}` !== sharePath ||
+    (!emblem.content_locale && !hasRequestedContentLocale)
+  ) {
+    permanentRedirect(localizedSharePath);
+  }
 
   const { visual_brief: brief } = emblem;
+  const surnamePage = await getSurnamePageByNormalizedSurname(
+    normalizeSurnameForSearch(emblem.surname),
+    contentLocale,
+  );
   const symbols = [...brief.primarySymbols, ...brief.secondarySymbols];
-  const shareUrl = `${siteUrl}${withLocale(sharePath, locale)}`;
+  const shareUrl = `${siteUrl}${localizedSharePath}`;
 
   return (
     <main className={styles.page}>
@@ -202,6 +229,16 @@ export default async function EmblemPage({ params }: Props) {
               {t("emblem.create")}
             </Link>
           </div>
+
+          {surnamePage?.research ? (
+            <ResearchDetails
+              contentLocale={contentLocale}
+              locale={locale}
+              research={surnamePage.research}
+              slug={surnamePage.slug}
+              t={t}
+            />
+          ) : null}
 
           <p className={styles.disclaimer}>
             {t("emblem.disclaimer", { surname: emblem.surname })}

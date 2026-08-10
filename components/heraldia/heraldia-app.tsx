@@ -15,7 +15,7 @@ import {
   responseJson,
 } from "@/lib/client/api-error";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { withLocale } from "@/lib/i18n/url";
+import { withContentLocale, withLocale } from "@/lib/i18n/url";
 import {
   type GeneratedEmblem,
   generatedEmblemSchema,
@@ -343,7 +343,13 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
       return next;
     });
     return new URL(
-      withLocale(emblemSharePath(emblem.surname, published.id), emblem.locale),
+      withContentLocale(
+        withLocale(
+          emblemSharePath(emblem.surname, published.id),
+          emblem.locale,
+        ),
+        emblem.locale,
+      ),
       window.location.origin,
     ).toString();
   }

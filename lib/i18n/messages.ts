@@ -167,6 +167,7 @@ const en = {
   "emblem.downloadPng": "Download PNG",
   "emblem.downloadBackground": "Download with background",
   "emblem.actionFailed": "The action could not be completed. Please try again.",
+  "emblem.surnameHistory": "Surname history",
   "emblem.disclaimer":
     "This emblem is an original artistic interpretation inspired by the probable historical and cultural context of the surname {surname}. Sharing a surname does not establish descent from a lineage or rights to a historical coat of arms.",
 } as const;
@@ -339,6 +340,7 @@ const es: Record<MessageKey, string> = {
   "emblem.downloadBackground": "Descargar con fondo",
   "emblem.actionFailed":
     "No se pudo completar la acción. Inténtalo nuevamente.",
+  "emblem.surnameHistory": "Historia del apellido",
   "emblem.disclaimer":
     "Este emblema es una interpretación artística original inspirada en el probable contexto histórico y cultural del apellido {surname}. Compartir un apellido no demuestra descendencia ni derechos sobre un escudo histórico.",
 };

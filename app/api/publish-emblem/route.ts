@@ -38,6 +38,7 @@ export async function POST(request: Request) {
       visualBrief: input.visualBrief,
       model: input.model,
       imageBase64: input.imageBase64,
+      locale: input.locale,
     });
     if (!id) throw new Error("PUBLISH_FAILED");
 

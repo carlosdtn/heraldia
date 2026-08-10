@@ -10,6 +10,8 @@ let generationFails = false;
 let generationCalls = 0;
 let canonicalSaveCalls = 0;
 let publishCalls = 0;
+let canonicalLocale: string | null = null;
+let publishedLocale: string | null = null;
 
 mock.module("@/lib/image/generate-emblem", () => ({
   generateEmblem: async () => {
@@ -29,18 +31,21 @@ mock.module("@/lib/storage/emblem-store", () => ({
           visual_brief: testVisualBrief,
           model: "fixture",
           emblem_kind: "canonical",
+          content_locale: "en",
           shareable_at: null,
           created_at: "2026-08-10T00:00:00.000Z",
         }
       : null,
   getEmblemImageBytes: async () =>
     canonicalFound ? new Uint8Array(Buffer.from(testPng, "base64")) : null,
-  saveCanonicalEmblem: async () => {
+  saveCanonicalEmblem: async (input: { locale: string }) => {
     canonicalSaveCalls += 1;
+    canonicalLocale = input.locale;
     return persistenceSucceeds ? "22222222-2222-4222-8222-222222222222" : null;
   },
-  publishEmblem: async () => {
+  publishEmblem: async (input: { locale: string }) => {
     publishCalls += 1;
+    publishedLocale = input.locale;
     return persistenceSucceeds ? "33333333-3333-4333-8333-333333333333" : null;
   },
 }));
@@ -88,6 +93,8 @@ beforeEach(() => {
   generationCalls = 0;
   canonicalSaveCalls = 0;
   publishCalls = 0;
+  canonicalLocale = null;
+  publishedLocale = null;
   resetRateLimitsForTests();
 });
 
@@ -124,6 +131,7 @@ describe("emblem generation API", () => {
     expect(response.status).toBe(200);
     expect(generationCalls).toBe(1);
     expect(canonicalSaveCalls).toBe(1);
+    expect(canonicalLocale).toBe("en");
     expect((await response.json()).imageBase64).toBe(testPng);
   });
 
@@ -173,6 +181,7 @@ describe("emblem publish API", () => {
     const response = await publishPost(publishRequest());
     expect(response.status).toBe(200);
     expect(publishCalls).toBe(1);
+    expect(publishedLocale).toBe("es");
     expect((await response.json()).id).toBe(
       "33333333-3333-4333-8333-333333333333",
     );

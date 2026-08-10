@@ -93,6 +93,24 @@ export async function getSurnamePage(
   }
 }
 
+export async function getSurnamePageByNormalizedSurname(
+  normalizedSurname: string,
+  locale: Locale,
+) {
+  try {
+    const { data, error } = await createSupabaseAdmin()
+      .from("heraldia_surname_pages")
+      .select("slug")
+      .eq("normalized_surname", normalizedSurname)
+      .maybeSingle();
+    if (error || !data) return null;
+    return getSurnamePage(data.slug, locale);
+  } catch (error) {
+    console.error("[surname-pages] normalized lookup threw", error);
+    return null;
+  }
+}
+
 export async function listSurnamePages() {
   try {
     const { data, error } = await createSupabaseAdmin().rpc(

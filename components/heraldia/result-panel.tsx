@@ -281,8 +281,11 @@ export function ResultPanel({
           {emblem?.status === "ready" && emblem.emblem.id ? (
             <a
               className={styles.secondaryButton}
-              href={withLocale(
-                emblemSharePath(research.surname, emblem.emblem.id),
+              href={withContentLocale(
+                withLocale(
+                  emblemSharePath(research.surname, emblem.emblem.id),
+                  emblem.emblem.locale,
+                ),
                 emblem.emblem.locale,
               )}
               target="_blank"
