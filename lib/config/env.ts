@@ -10,6 +10,10 @@ const optionalUrl = z.preprocess(
   (value) => (value === "" ? undefined : value),
   z.url().optional(),
 );
+const optionalTesterSecret = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().min(48).max(512).optional(),
+);
 
 // gpt-image-1 and gpt-image-1-mini are scheduled for API removal on
 // 2026-12-01; gpt-image-1.5 and gpt-image-2 are the successors. Keeping the
@@ -38,6 +42,17 @@ const envSchema = z.object({
     z.string().min(32).optional(),
   ),
   RATE_LIMIT_BACKEND: z.enum(["supabase", "memory"]).default("supabase"),
+  TESTER_ACCESS_SECRET: optionalTesterSecret,
+  MAX_TESTER_ACCESS_REQUESTS_PER_DAY: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(8),
+  TESTER_ACCESS_COOLDOWN_SECONDS: z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .default(5),
   RESEARCH_CACHE_ENABLED: z.enum(["true", "false"]).default("true"),
   // Findings are historical and stable, but sources rot and every source
   // carries a retrievedAt the user can see, so entries should not age forever.

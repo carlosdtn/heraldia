@@ -4,6 +4,9 @@ mock.module("server-only", () => ({}));
 
 const { acquireRateLimit, clientRateLimitKey, resetRateLimitsForTests } =
   await import("@/lib/security/rate-limit");
+const { createTesterAccessToken, TESTER_ACCESS_COOKIE } = await import(
+  "@/lib/security/tester-access"
+);
 
 const request = new Request("http://localhost/api/test", {
   headers: { "x-forwarded-for": "203.0.113.10" },
@@ -18,6 +21,8 @@ beforeEach(() => {
   process.env.IMAGE_REQUEST_COOLDOWN_SECONDS = "20";
   process.env.RESEARCH_REQUEST_COOLDOWN_SECONDS = "0";
   process.env.MAX_CONCURRENT_IMAGE_REQUESTS = "2";
+  process.env.TESTER_ACCESS_SECRET =
+    "test-owner-secret-with-more-than-forty-eight-characters-123456";
   resetRateLimitsForTests();
 });
 
@@ -26,6 +31,25 @@ describe("rate limits", () => {
     const key = clientRateLimitKey(request, process.env.RATE_LIMIT_HASH_SECRET);
     expect(key).toHaveLength(64);
     expect(key).not.toContain("203.0.113.10");
+  });
+
+  test("prefers Vercel's anti-spoofing forwarded address", () => {
+    const key = clientRateLimitKey(
+      new Request("http://localhost/api/test", {
+        headers: {
+          "x-forwarded-for": "198.51.100.10",
+          "x-vercel-forwarded-for": "203.0.113.55",
+        },
+      }),
+      process.env.RATE_LIMIT_HASH_SECRET,
+    );
+    const expected = clientRateLimitKey(
+      new Request("http://localhost/api/test", {
+        headers: { "x-forwarded-for": "203.0.113.55" },
+      }),
+      process.env.RATE_LIMIT_HASH_SECRET,
+    );
+    expect(key).toBe(expected);
   });
 
   test("enforces the daily research limit", async () => {
@@ -114,5 +138,63 @@ describe("rate limits", () => {
       "development",
     );
     await imageWithoutCooldown.release();
+  });
+
+  test("lets a signed owner device skip quotas but never image concurrency", async () => {
+    process.env.MAX_RESEARCH_REQUESTS_PER_DAY = "1";
+    process.env.IMAGE_REQUEST_COOLDOWN_SECONDS = "3600";
+    process.env.MAX_CONCURRENT_IMAGE_REQUESTS = "1";
+    const token = createTesterAccessToken();
+    const ownerRequest = new Request("http://localhost/api/test", {
+      headers: {
+        cookie: `${TESTER_ACCESS_COOKIE}=${token}`,
+        "x-forwarded-for": "203.0.113.77",
+      },
+    });
+
+    const firstResearch = await acquireRateLimit(ownerRequest, "research");
+    await firstResearch.release();
+    const secondResearch = await acquireRateLimit(ownerRequest, "research");
+    await secondResearch.release();
+
+    const firstImage = await acquireRateLimit(ownerRequest, "image");
+    await expect(acquireRateLimit(ownerRequest, "image")).rejects.toMatchObject(
+      { code: "CONCURRENT_LIMIT" },
+    );
+    await firstImage.release();
+
+    const imageWithoutCooldown = await acquireRateLimit(ownerRequest, "image");
+    await imageWithoutCooldown.release();
+  });
+
+  test("does not accept a tampered owner cookie", async () => {
+    process.env.MAX_RESEARCH_REQUESTS_PER_DAY = "1";
+    const invalidRequest = new Request("http://localhost/api/test", {
+      headers: {
+        cookie: `${TESTER_ACCESS_COOKIE}=v1.0000000000.invalid.invalid`,
+        "x-forwarded-for": "203.0.113.88",
+      },
+    });
+
+    const first = await acquireRateLimit(invalidRequest, "research");
+    await first.release();
+    await expect(
+      acquireRateLimit(invalidRequest, "research"),
+    ).rejects.toMatchObject({ code: "DAILY_LIMIT" });
+  });
+
+  test("never lets an existing owner cookie bypass enrollment protection", async () => {
+    process.env.MAX_TESTER_ACCESS_REQUESTS_PER_DAY = "1";
+    const ownerRequest = new Request("http://localhost/api/tester-access", {
+      headers: {
+        cookie: `${TESTER_ACCESS_COOKIE}=${createTesterAccessToken()}`,
+        "x-forwarded-for": "203.0.113.99",
+      },
+    });
+    const first = await acquireRateLimit(ownerRequest, "tester_access");
+    await first.release();
+    await expect(
+      acquireRateLimit(ownerRequest, "tester_access"),
+    ).rejects.toMatchObject({ code: "DAILY_LIMIT" });
   });
 });

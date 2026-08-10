@@ -3,9 +3,10 @@ import "server-only";
 import { createHash, createHmac } from "node:crypto";
 
 import { getEnv, getSupabaseRateLimitConfig } from "@/lib/config/env";
+import { requestHasTesterAccess } from "@/lib/security/tester-access";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
-export type LimitKind = "research" | "image" | "publish";
+export type LimitKind = "research" | "image" | "publish" | "tester_access";
 type LimitReason = "DAILY_LIMIT" | "COOLDOWN" | "CONCURRENT_LIMIT";
 type Bucket = {
   day: string;
@@ -25,6 +26,8 @@ const globalStore = globalThis as typeof globalThis & {
 };
 const buckets = globalStore.heraldiaRateLimits ?? new Map<string, Bucket>();
 globalStore.heraldiaRateLimits = buckets;
+
+const POSTGRES_MAX_INTEGER = 2_147_483_647;
 
 export class RateLimitError extends Error {
   constructor(
@@ -70,11 +73,20 @@ function dayKey() {
 }
 
 function clientAddress(request: Request) {
+  const vercelForwarded = request.headers
+    .get("x-vercel-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
   const forwarded = request.headers
     .get("x-forwarded-for")
     ?.split(",")[0]
     ?.trim();
-  return request.headers.get("x-real-ip") || forwarded || "local-development";
+  return (
+    vercelForwarded ||
+    forwarded ||
+    request.headers.get("x-real-ip") ||
+    "local-development"
+  );
 }
 
 export function clientRateLimitKey(request: Request, secret?: string) {
@@ -88,6 +100,7 @@ function dailyLimit(kind: LimitKind) {
   const env = getEnv();
   if (kind === "image") return env.MAX_IMAGE_REQUESTS_PER_DAY;
   if (kind === "publish") return env.MAX_PUBLISH_REQUESTS_PER_DAY;
+  if (kind === "tester_access") return env.MAX_TESTER_ACCESS_REQUESTS_PER_DAY;
   return env.MAX_RESEARCH_REQUESTS_PER_DAY;
 }
 
@@ -95,6 +108,7 @@ function cooldownSeconds(kind: LimitKind) {
   const env = getEnv();
   if (kind === "image") return env.IMAGE_REQUEST_COOLDOWN_SECONDS;
   if (kind === "publish") return env.PUBLISH_REQUEST_COOLDOWN_SECONDS;
+  if (kind === "tester_access") return env.TESTER_ACCESS_COOLDOWN_SECONDS;
   return env.RESEARCH_REQUEST_COOLDOWN_SECONDS;
 }
 
@@ -106,9 +120,12 @@ function acquireMemoryRateLimit(
   request: Request,
   kind: LimitKind,
   unlimited = false,
+  ownerTester = false,
 ): RateLimitLease {
   const env = getEnv();
-  const clientKey = clientRateLimitKey(request, env.RATE_LIMIT_HASH_SECRET);
+  const clientKey = ownerTester
+    ? "heraldia-owner-tester"
+    : clientRateLimitKey(request, env.RATE_LIMIT_HASH_SECRET);
   const key = `${kind}:${clientKey}`;
   const now = Date.now();
   const day = dayKey();
@@ -170,6 +187,7 @@ function acquireMemoryRateLimit(
 async function acquireSupabaseRateLimit(
   request: Request,
   kind: LimitKind,
+  ownerTester = false,
 ): Promise<RateLimitLease> {
   const env = getEnv();
   let config: ReturnType<typeof getSupabaseRateLimitConfig>;
@@ -179,8 +197,12 @@ async function acquireSupabaseRateLimit(
     throw unavailable(kind, "MISSING_CONFIG", error);
   }
 
-  const clientKey = clientRateLimitKey(request, config.hashSecret);
-  const limit = dailyLimit(kind);
+  const clientKey = ownerTester
+    ? createHmac("sha256", config.hashSecret)
+        .update("heraldia-owner-tester")
+        .digest("hex")
+    : clientRateLimitKey(request, config.hashSecret);
+  const limit = ownerTester ? POSTGRES_MAX_INTEGER : dailyLimit(kind);
   const supabase = createSupabaseAdmin();
   let response: Awaited<
     ReturnType<typeof supabase.rpc<"acquire_heraldia_rate_limit">>
@@ -190,7 +212,7 @@ async function acquireSupabaseRateLimit(
       p_client_key: clientKey,
       p_limit_kind: kind,
       p_daily_limit: limit,
-      p_cooldown_seconds: cooldownSeconds(kind),
+      p_cooldown_seconds: ownerTester ? 0 : cooldownSeconds(kind),
       p_max_concurrent: maxConcurrent(kind),
       p_lease_timeout_seconds: env.RATE_LIMIT_LEASE_TIMEOUT_SECONDS,
     });
@@ -244,9 +266,11 @@ export async function acquireRateLimit(
   if (runtimeEnvironment === "development") {
     return acquireMemoryRateLimit(request, kind, true);
   }
+  const ownerTester =
+    kind !== "tester_access" && requestHasTesterAccess(request);
   return getEnv().RATE_LIMIT_BACKEND === "memory"
-    ? acquireMemoryRateLimit(request, kind)
-    : acquireSupabaseRateLimit(request, kind);
+    ? acquireMemoryRateLimit(request, kind, ownerTester, ownerTester)
+    : acquireSupabaseRateLimit(request, kind, ownerTester);
 }
 
 export function resetRateLimitsForTests() {

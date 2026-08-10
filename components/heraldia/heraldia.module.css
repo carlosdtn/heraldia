@@ -54,6 +54,17 @@
 .headerMeta .headerTagline {
   padding-bottom: 0;
 }
+.testerBadge {
+  padding: 5px 8px;
+  color: #294b37;
+  background: rgba(46, 109, 69, 0.09);
+  border: 1px solid rgba(46, 109, 69, 0.22);
+  border-radius: 999px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
 .hero {
   display: grid;
   justify-items: center;

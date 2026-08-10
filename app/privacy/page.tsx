@@ -49,6 +49,7 @@ const copy = {
         title: "Rate-limit data",
         paragraphs: [
           "The client IP address is transformed with a keyed HMAC before storage. Heraldia stores only the resulting identifier and request counters. The original IP address is not stored in the rate-limit table, and rows older than seven days are removed during normal limit checks.",
+          "The site owner may temporarily authorize a trusted browser for production testing with a server-only secret. The browser receives a signed, secure, HTTP-only cookie that expires after 12 hours; the secret itself is not stored in the browser. This access changes quotas and cooldowns only and does not expose visitor data.",
         ],
       },
       {
@@ -103,6 +104,7 @@ const copy = {
         title: "Datos para límites de uso",
         paragraphs: [
           "La dirección IP se transforma con un HMAC con clave antes de almacenarse. Heraldia guarda únicamente el identificador resultante y contadores de solicitudes. La IP original no se almacena en la tabla de límites, y las filas de más de siete días se eliminan durante las verificaciones normales.",
+          "El propietario del sitio puede autorizar temporalmente un navegador de confianza para hacer pruebas en producción mediante un secreto disponible solo en el servidor. El navegador recibe una cookie firmada, segura y HTTP-only que caduca después de 12 horas; el secreto no se almacena en el navegador. Este acceso solo modifica cuotas y tiempos de espera, y no expone datos de visitantes.",
         ],
       },
       {

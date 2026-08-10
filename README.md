@@ -98,6 +98,18 @@ Research, image, and publish routes enforce separate daily limits per HMAC-anony
 
 Supabase executes acquisition atomically inside Postgres, so limits remain consistent across server instances and restarts. The API fails closed when the rate-limit service is unavailable. Only short-lived HMAC identifiers and counters are retained, and rows older than seven days are deleted automatically.
 
+### Private production testing
+
+The optional `/tester-access` owner tool enables unrestricted production testing without adding user accounts. Set a high-entropy `TESTER_ACCESS_SECRET` only in the production environment:
+
+```bash
+openssl rand -base64 48
+```
+
+On each trusted phone or computer, open `/tester-access` and paste the secret once. Heraldia exchanges it for a signed `__Host-` cookie that is `HttpOnly`, `Secure`, `SameSite=Strict`, scoped to `/`, and valid for 12 hours. Heraldia never persists the secret in browser storage, a URL, the repository, or the public client bundle. Visit the same page to revoke the current device; rotate `TESTER_ACCESS_SECRET` and redeploy to invalidate every device.
+
+Tester access removes daily quotas and cooldowns only. `MAX_CONCURRENT_IMAGE_REQUESTS` remains `1`, and the shared Supabase bucket prevents two authorized devices from generating images concurrently. Failed enrollment attempts use their own durable daily limit and cooldown. Leave `TESTER_ACCESS_SECRET` empty to make the route return `404`.
+
 ## Privacy
 
 - The surname and optional family context are sent to the configured research provider.

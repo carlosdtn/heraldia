@@ -92,7 +92,11 @@ const ERROR_MESSAGE_KEYS: Record<string, MessageKey> = {
   PUBLISH_FAILED: "error.PUBLISH_FAILED",
 };
 
-export function HeraldiaApp() {
+type Props = {
+  testerAccessActive?: boolean;
+};
+
+export function HeraldiaApp({ testerAccessActive = false }: Props) {
   const { locale, t } = useI18n();
   const loadingMessages = [
     t("loading.origin"),
@@ -381,6 +385,14 @@ export function HeraldiaApp() {
             <span>Heraldia</span>
           </div>
           <div className={styles.headerMeta}>
+            {testerAccessActive ? (
+              <a
+                className={styles.testerBadge}
+                href={withLocale("/tester-access", locale)}
+              >
+                {t("header.testerMode")}
+              </a>
+            ) : null}
             <span className={styles.headerTagline}>{t("header.tagline")}</span>
             <LanguageToggle />
           </div>
