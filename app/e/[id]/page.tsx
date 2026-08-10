@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { LanguageToggle } from "@/components/i18n/language-toggle";
+import { SiteFooter } from "@/components/site-footer";
 import { CountryFlag } from "@/components/ui/country-flag";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { getServerTranslator } from "@/lib/i18n/server";
@@ -204,6 +205,12 @@ export default async function EmblemPage({ params }: Props) {
             {t("emblem.disclaimer", { surname: emblem.surname })}
           </p>
         </div>
+        <SiteFooter
+          builtBy={t("footer.builtBy")}
+          collaboration={t("footer.collaboration")}
+          locale={locale}
+          privacy={t("footer.privacy")}
+        />
       </div>
     </main>
   );

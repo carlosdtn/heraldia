@@ -987,48 +987,6 @@
   display: block;
   margin: 18px auto 0;
 }
-.siteFooter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  margin-top: 96px;
-  padding-top: 24px;
-  border-top: 1px solid #dfd6c2;
-  color: #8a8274;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-}
-.siteFooter a {
-  color: #56503f;
-  font-weight: 500;
-  text-decoration: none;
-  text-underline-offset: 3px;
-}
-.siteFooter a:hover {
-  color: #2e4636;
-  text-decoration: underline;
-}
-.brandCredit {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.personalMark {
-  width: 12px;
-  height: 14px;
-  opacity: 0.72;
-}
-.crafterMark {
-  width: 14px;
-  height: 14px;
-  opacity: 0.72;
-}
-.footerSeparator {
-  color: #b4aa96;
-}
-
 @keyframes rise {
   from {
     opacity: 0;

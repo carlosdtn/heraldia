@@ -45,6 +45,8 @@
   display: grid;
   justify-items: center;
   gap: 12px;
+  width: 100%;
+  margin: 0;
 }
 
 .inspectFrame {
@@ -246,9 +248,12 @@
 }
 
 .caption {
+  width: 100%;
+  max-width: 520px;
   color: #7c7466;
   font-size: 11px;
   letter-spacing: 0.14em;
+  text-align: center;
   text-transform: uppercase;
 }
 
@@ -441,5 +446,32 @@
   .inspectFrame {
     max-width: 680px;
     aspect-ratio: 4 / 3;
+  }
+
+  .caption {
+    max-width: 680px;
+  }
+}
+
+@media (max-width: 520px) {
+  .container {
+    padding: 28px 16px 72px;
+  }
+
+  .card {
+    margin-top: 24px;
+    padding: 16px;
+  }
+
+  .inspectHint {
+    top: 12px;
+  }
+
+  .inspectZoomControls {
+    right: 12px;
+  }
+
+  .inspectControls {
+    bottom: 12px;
   }
 }

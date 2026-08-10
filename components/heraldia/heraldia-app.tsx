@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { ResultPanel } from "@/components/heraldia/result-panel";
 import { useI18n } from "@/components/i18n/language-provider";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
+import { SiteFooter } from "@/components/site-footer";
 import { RateLimitModal } from "@/components/ui/rate-limit-modal";
 import {
   ApiRequestError,
@@ -593,47 +594,12 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
           </section>
         ) : null}
 
-        <footer className={styles.siteFooter}>
-          <span>{t("footer.builtBy")}</span>
-          <a
-            className={styles.brandCredit}
-            href="https://www.carlostarmeno.com/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Image
-              className={styles.personalMark}
-              src="/brands/carlos-tarmeno-mark.svg"
-              alt=""
-              width={12}
-              height={14}
-            />
-            Carlos Tarmeno
-          </a>
-          <span className={styles.footerSeparator} aria-hidden="true">
-            ·
-          </span>
-          <span>{t("footer.collaboration")}</span>
-          <a
-            className={styles.brandCredit}
-            href="https://crafter.run/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Image
-              className={styles.crafterMark}
-              src="/brands/crafter-station-mark.svg"
-              alt=""
-              width={14}
-              height={14}
-            />
-            Crafter Station
-          </a>
-          <span className={styles.footerSeparator} aria-hidden="true">
-            ·
-          </span>
-          <a href={withLocale("/privacy", locale)}>{t("footer.privacy")}</a>
-        </footer>
+        <SiteFooter
+          builtBy={t("footer.builtBy")}
+          collaboration={t("footer.collaboration")}
+          locale={locale}
+          privacy={t("footer.privacy")}
+        />
         <RateLimitModal
           error={rateLimitError}
           returnFocus={rateLimitFocusRef.current}
