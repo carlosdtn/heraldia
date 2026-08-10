@@ -42,6 +42,12 @@ export const generateEmblemRequestSchema = z.object({
     )
     .nullable()
     .optional(),
+  // False (the default) means "give me the canonical emblem for this
+  // surname+style if one already exists" -- /api/generate-emblem checks the
+  // persisted table before calling the model. "Create another version" sets
+  // this true to force a fresh generation instead of getting the same
+  // cached result back.
+  regenerate: z.boolean().optional().default(false),
 });
 
 export const generatedEmblemSchema = z.object({

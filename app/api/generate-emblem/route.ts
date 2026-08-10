@@ -3,13 +3,18 @@ import { NextResponse } from "next/server";
 import { getEnv } from "@/lib/config/env";
 import { generateEmblem } from "@/lib/image/generate-emblem";
 import { generateEmblemRequestSchema } from "@/lib/schemas/generation";
+import { normalizeSurnameForSearch } from "@/lib/schemas/input";
 import {
   acquireRateLimit,
   RateLimitError,
   RateLimitUnavailableError,
 } from "@/lib/security/rate-limit";
 import { readJsonBody } from "@/lib/security/request-body";
-import { saveEmblem } from "@/lib/storage/emblem-store";
+import {
+  findCanonicalEmblem,
+  getEmblemImageBytes,
+  saveEmblem,
+} from "@/lib/storage/emblem-store";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -20,6 +25,37 @@ export async function POST(request: Request) {
     const input = generateEmblemRequestSchema.parse(
       await readJsonBody(request),
     );
+
+    // Checked before any rate limit is acquired: a cache hit costs nothing
+    // and shouldn't consume the requester's daily quota or trigger the
+    // cooldown. "Create another version" sets regenerate to skip this and
+    // always produce a fresh image.
+    if (!input.regenerate) {
+      const normalizedSurname = normalizeSurnameForSearch(
+        input.visualBrief.surname,
+      );
+      const canonical = await findCanonicalEmblem(
+        normalizedSurname,
+        input.style,
+      );
+      if (canonical) {
+        const bytes = await getEmblemImageBytes(canonical.id);
+        if (bytes) {
+          return NextResponse.json(
+            {
+              surname: canonical.surname,
+              imageBase64: Buffer.from(bytes).toString("base64"),
+              mimeType: "image/png",
+              model: canonical.model,
+              visualBrief: canonical.visual_brief,
+              id: canonical.id,
+            },
+            { headers: { "Cache-Control": "no-store" } },
+          );
+        }
+      }
+    }
+
     lease = await acquireRateLimit(request, "image");
     const imageBase64 = await generateEmblem(
       input.visualBrief,

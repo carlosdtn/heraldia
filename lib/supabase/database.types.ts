@@ -55,6 +55,7 @@ export type Database = {
         Row: {
           id: string;
           surname: string;
+          normalized_surname: string;
           style: string;
           visual_brief: unknown;
           model: string;
@@ -63,6 +64,7 @@ export type Database = {
         Insert: {
           id?: string;
           surname: string;
+          normalized_surname: string;
           style: string;
           visual_brief: unknown;
           model: string;
@@ -70,6 +72,7 @@ export type Database = {
         };
         Update: {
           surname?: string;
+          normalized_surname?: string;
           style?: string;
           visual_brief?: unknown;
           model?: string;

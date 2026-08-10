@@ -3,7 +3,10 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 
-import type { HeraldiaStyle } from "@/lib/schemas/input";
+import {
+  type HeraldiaStyle,
+  normalizeSurnameForSearch,
+} from "@/lib/schemas/input";
 import {
   type VisualBrief,
   visualBriefSchema,
@@ -43,6 +46,7 @@ export async function saveEmblem(input: {
       .from("heraldia_emblems")
       .insert({
         surname: input.surname,
+        normalized_surname: normalizeSurnameForSearch(input.surname),
         style: input.style,
         visual_brief: input.visualBrief,
         model: input.model,
@@ -72,6 +76,32 @@ export async function saveEmblem(input: {
     return row.id;
   } catch (error) {
     console.error("[emblem-store] save threw", error);
+    return null;
+  }
+}
+
+// The first row ever created for a given (surname, style) is treated as the
+// canonical, reusable answer, so a repeat request for the same pair -- from
+// anyone, not just the original requester -- can skip the model entirely.
+// "Create another version" bypasses this at the call site instead of here.
+export async function findCanonicalEmblem(
+  normalizedSurname: string,
+  style: HeraldiaStyle,
+): Promise<EmblemRecord | null> {
+  try {
+    const { data, error } = await createSupabaseAdmin()
+      .from("heraldia_emblems")
+      .select("id, surname, style, visual_brief, model, created_at")
+      .eq("normalized_surname", normalizedSurname)
+      .eq("style", style)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (error || !data) return null;
+    const parsed = emblemRowSchema.safeParse(data);
+    return parsed.success ? parsed.data : null;
+  } catch (error) {
+    console.error("[emblem-store] canonical lookup failed", error);
     return null;
   }
 }

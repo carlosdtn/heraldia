@@ -165,6 +165,7 @@ export function HeraldiaApp() {
     item: Extract<ResearchItem, { status: "fulfilled" }>,
     input: HeraldiaInput,
     currentResults: ResearchItem[],
+    regenerate = false,
   ) {
     setEmblems((current) => ({
       ...current,
@@ -178,6 +179,7 @@ export function HeraldiaApp() {
           visualBrief: item.visualBrief,
           style: input.style,
           variationInstruction: null,
+          regenerate,
         }),
       });
       const emblem = generatedEmblemSchema.parse(await responseJson(response));
@@ -449,7 +451,9 @@ export function HeraldiaApp() {
                   index={index}
                   emblem={emblems[item.surname]}
                   onDownload={download}
-                  onRegenerate={() => generateOne(item, buildInput(), results)}
+                  onRegenerate={() =>
+                    generateOne(item, buildInput(), results, true)
+                  }
                 />
               ))}
               {results
