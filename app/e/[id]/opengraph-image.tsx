@@ -8,12 +8,6 @@ export const contentType = "image/png";
 
 const FALLBACK_COLORS = ["#2e4636", "#6e2634"];
 
-// Satori (the renderer behind ImageResponse) has no reliable support for
-// `filter: blur()`, so the "blurred background" effect is approximated
-// instead of computed: the emblem is echoed oversized and at low opacity
-// behind a gradient built from its own palette, then the sharp emblem is
-// centered on top. Same visual idea -- soft, colorful glow behind a crisp
-// mark -- without depending on an unsupported CSS feature.
 export default async function OpengraphImage({
   params,
 }: {
@@ -61,84 +55,48 @@ export default async function OpengraphImage({
         width: "100%",
         height: "100%",
         display: "flex",
-        position: "relative",
+        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
+        gap: 28,
         background: `linear-gradient(135deg, ${c1}, ${c2} 55%, ${c3})`,
-        overflow: "hidden",
       }}
     >
       {/** biome-ignore lint/performance/noImgElement: satori (next/og) only renders img, not next/image */}
-      <img
-        src={dataUri}
-        width={950}
-        height={950}
-        alt=""
-        style={{
-          position: "absolute",
-          left: "50%",
-          top: "50%",
-          transform: "translate(-50%, -50%)",
-          opacity: 0.22,
-        }}
-      />
+      <img src={dataUri} width={380} height={380} alt="" />
       <div
         style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 100%)",
-        }}
-      />
-      <div
-        style={{
-          position: "relative",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 28,
+          gap: 8,
         }}
       >
-        {/** biome-ignore lint/performance/noImgElement: satori (next/og) only renders img, not next/image */}
-        <img
-          src={dataUri}
-          width={380}
-          height={380}
-          alt=""
-          style={{
-            borderRadius: 8,
-            boxShadow: "0 24px 60px rgba(0,0,0,0.4)",
-          }}
-        />
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 8,
+            fontFamily: "serif",
+            fontSize: 56,
+            color: "#fff",
+            letterSpacing: 1,
+            // A solid gradient background can land light or dark depending on
+            // the emblem's own palette, so contrast is guaranteed with a text
+            // shadow rather than assuming white-on-dark.
+            textShadow: "0 2px 18px rgba(0,0,0,0.6)",
           }}
         >
-          <div
-            style={{
-              fontFamily: "serif",
-              fontSize: 56,
-              color: "#f6f2e9",
-              letterSpacing: 1,
-            }}
-          >
-            {emblem.surname}
-          </div>
-          <div
-            style={{
-              fontSize: 20,
-              color: "#f6f2e9",
-              opacity: 0.75,
-              letterSpacing: 4,
-              textTransform: "uppercase",
-            }}
-          >
-            Heraldia — one surname, a visual history
-          </div>
+          {emblem.surname}
+        </div>
+        <div
+          style={{
+            fontSize: 20,
+            color: "#fff",
+            opacity: 0.85,
+            letterSpacing: 4,
+            textTransform: "uppercase",
+            textShadow: "0 1px 10px rgba(0,0,0,0.6)",
+          }}
+        >
+          Heraldia — one surname, a visual history
         </div>
       </div>
     </div>,
