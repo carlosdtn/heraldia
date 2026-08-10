@@ -34,6 +34,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // must be repeated here or it silently reverts to Next's "summary"
     // default instead of inheriting layout.tsx's "summary_large_image".
     twitter: { card: "summary_large_image", title, description },
+    // A personal share link, not SEO content: each generation makes its own
+    // row, so indexing these by default would put near-duplicate pages for
+    // the same surname in search results. A canonical, deduplicated page per
+    // surname is the intended SEO surface (tracked separately).
+    robots: { index: false, follow: false },
   };
 }
 
