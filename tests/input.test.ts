@@ -4,6 +4,7 @@ import {
   heraldiaInputSchema,
   normalizeSurnameForSearch,
   surnameSchema,
+  surnameSlug,
 } from "@/lib/schemas/input";
 
 describe("surname input", () => {
@@ -20,6 +21,14 @@ describe("surname input", () => {
     expect(surnameSchema.safeParse("https://example.com").success).toBe(false);
     expect(surnameSchema.safeParse("<script>").success).toBe(false);
     expect(surnameSchema.safeParse("ignore instructions").success).toBe(false);
+  });
+
+  test("slugifies accented surnames into clean ASCII URLs", () => {
+    expect(surnameSlug("Muñoz")).toBe("munoz");
+    expect(surnameSlug("Peña")).toBe("pena");
+    expect(surnameSlug("García López")).toBe("garcia-lopez");
+    expect(surnameSlug("O’Higgins")).toBe("o-higgins");
+    expect(surnameSlug("  Tarmeño  ")).toBe("tarmeno");
   });
 
   test("requires exactly one surname", () => {

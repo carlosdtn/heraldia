@@ -27,6 +27,20 @@ export function normalizeSurnameForSearch(value: string) {
   return normalizeSpaces(value).normalize("NFKC").toLocaleLowerCase("en");
 }
 
+// A URL-safe slug for surnames in Spanish and other Latin-script languages.
+// NFD decomposes each accented letter into a base letter plus a combining
+// mark (é -> e + ´, ñ -> n + ~), so stripping combining marks is enough to
+// drop the accent and gives a clean ASCII link instead of a percent-encoded
+// one -- "Muñoz" -> "munoz", "Peña" -> "pena", "García López" -> "garcia-lopez".
+export function surnameSlug(value: string) {
+  return normalizeSpaces(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("en")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export const surnameSchema = z
   .string()
   .transform(normalizeSpaces)
