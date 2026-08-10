@@ -26,16 +26,18 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (!shouldRedirect && storedLocale === locale) return NextResponse.next();
-
-  const response = NextResponse.redirect(redirectUrl);
-  response.cookies.set("heraldia-locale", locale, {
-    httpOnly: true,
-    maxAge: 31_536_000,
-    path: "/",
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  });
+  const response = shouldRedirect
+    ? NextResponse.redirect(redirectUrl)
+    : NextResponse.next();
+  if (storedLocale !== locale) {
+    response.cookies.set("heraldia-locale", locale, {
+      httpOnly: true,
+      maxAge: 31_536_000,
+      path: "/",
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    });
+  }
   return response;
 }
 
