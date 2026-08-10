@@ -1,7 +1,11 @@
-import { createOpenAI } from "@ai-sdk/openai";
 import { generateText, Output } from "ai";
 
-import { getEnv, getResearchKey } from "@/lib/config/env";
+import { researchModel } from "@/lib/ai/research-provider";
+import { getEnv } from "@/lib/config/env";
+import {
+  readCachedVisualBrief,
+  writeCachedVisualBrief,
+} from "@/lib/research/research-cache";
 import type { HeraldiaStyle } from "@/lib/schemas/input";
 import type { SurnameResearch } from "@/lib/schemas/research";
 import {
@@ -70,17 +74,36 @@ export async function buildVisualBrief(
   if (env.HERALDIA_USE_FIXTURES === "true")
     return fixtureBrief(research, style);
 
-  const provider = createOpenAI({ apiKey: getResearchKey() });
+  const cached = await readCachedVisualBrief(research.normalizedSurname, style);
+  // The stored brief holds the normalized surname, so the caller's original
+  // casing is restored the same way the research cache does it.
+  if (cached) return { ...cached, surname: research.surname };
+
   const result = await generateText({
-    model: provider.responses(env.RESEARCH_MODEL),
+    model: researchModel(),
     output: Output.object({ schema: briefDraftSchema }),
+    // Deliberately left at the provider default. Dropping this to "low" makes
+    // the model paraphrase and truncate the source URLs it is copying, which
+    // fails the absolute-URL check in visualBriefSchema. The brief has to
+    // reproduce evidence verbatim, and that is the part low reasoning loses.
     abortSignal: AbortSignal.timeout(45_000),
     maxRetries: 1,
     system:
       "You create culturally appropriate visual briefs from validated surname research. Use only supplied evidence. Keep surname origin, current distribution, user-declared family branch, lineage-specific heraldry, and the new artistic emblem separate. Do not imply genealogy, nobility, or heraldic rights. Never default to a European shield; prefer a seal, medallion, geometric, textile, or modern emblem unless the evidence supports a heraldic visual tradition. Each symbol must cite only sources already present in the research.",
-    prompt: `Create a concise visual brief for style ${style}. Validated research:\n${JSON.stringify(research)}`,
+    // familyBranch is withheld deliberately. It is user-declared, it is not
+    // evidence, and the project's core rule is that it never alters the
+    // surname's origin — yet handing it to the model let it bleed into the
+    // symbolism of an emblem the disclaimers say it does not touch. Removing
+    // it also makes the brief a pure function of (surname, style), which is
+    // what allows it to be cached in the shared tier.
+    prompt: `Create a concise visual brief for style ${style}. Validated research:\n${JSON.stringify({ ...research, familyBranch: null })}`,
   });
   const draft = briefDraftSchema.parse(result.output);
   const imagePrompt = buildImagePrompt(draft, style);
-  return enforceVisualPolicy({ ...draft, imagePrompt }, research);
+  const brief = enforceVisualPolicy({ ...draft, imagePrompt }, research);
+  await writeCachedVisualBrief(research.normalizedSurname, style, {
+    ...brief,
+    surname: research.normalizedSurname,
+  });
+  return brief;
 }

@@ -14,7 +14,8 @@ const optionalUrl = z.preprocess(
 const envSchema = z.object({
   OPENAI_API_KEY: optionalString,
   OPENAI_IMAGE_MODEL: z.literal("gpt-image-1").default("gpt-image-1"),
-  RESEARCH_PROVIDER: z.literal("openai").default("openai"),
+  // Extend alongside the adapter map in lib/ai/research-provider.ts.
+  RESEARCH_PROVIDER: z.enum(["openai"]).default("openai"),
   RESEARCH_MODEL: z.string().min(1).default("gpt-5-mini"),
   RESEARCH_API_KEY: optionalString,
   SUPABASE_URL: optionalUrl,
@@ -24,6 +25,10 @@ const envSchema = z.object({
     z.string().min(32).optional(),
   ),
   RATE_LIMIT_BACKEND: z.enum(["supabase", "memory"]).default("supabase"),
+  RESEARCH_CACHE_ENABLED: z.enum(["true", "false"]).default("true"),
+  // Findings are historical and stable, but sources rot and every source
+  // carries a retrievedAt the user can see, so entries should not age forever.
+  RESEARCH_CACHE_TTL_DAYS: z.coerce.number().int().positive().default(30),
   MAX_RESEARCH_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(10),
   MAX_IMAGE_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(10),
   IMAGE_REQUEST_COOLDOWN_SECONDS: z.coerce
