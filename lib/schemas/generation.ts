@@ -14,6 +14,7 @@ export const researchItemSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("fulfilled"),
     surname: z.string(),
+    locale: z.enum(["en", "es"]).default("en"),
     slug: z.string().nullable().default(null),
     research: surnameResearchSchema,
     visualBrief: visualBriefSchema,
@@ -33,6 +34,7 @@ export const researchResponseSchema = z.object({
 export const generateEmblemRequestSchema = z.object({
   visualBrief: visualBriefSchema,
   style: z.enum(STYLE_VALUES),
+  locale: z.enum(["en", "es"]).default("en"),
   variationInstruction: z
     .string()
     .trim()
@@ -53,6 +55,7 @@ export const generateEmblemRequestSchema = z.object({
 
 export const generatedEmblemSchema = z.object({
   surname: z.string(),
+  locale: z.enum(["en", "es"]).default("en"),
   imageBase64: z.string().min(80),
   mimeType: z.literal("image/png"),
   // Informational label echoed back to the client. Kept as a plain string so a

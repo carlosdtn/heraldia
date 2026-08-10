@@ -1,24 +1,21 @@
 import type { MetadataRoute } from "next";
-
+import { withLocale } from "@/lib/i18n/url";
 import { listSurnamePages } from "@/lib/research/surname-pages";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://heraldia.carlostarmeno.com";
 
-// Only the home page for now. The canonical, indexable per-surname pages
-// (e.g. /surname/[surname], sourced from the shared research cache) are
-// tracked separately -- once they exist, they get enumerated here too.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const surnamePages = await listSurnamePages();
   return [
-    {
-      url: siteUrl,
+    ...(["en", "es"] as const).map((locale) => ({
+      url: `${siteUrl}${withLocale("/", locale)}`,
       lastModified: new Date(),
-      changeFrequency: "weekly",
+      changeFrequency: "weekly" as const,
       priority: 1,
-    },
-    ...surnamePages.map(({ slug, updatedAt }) => ({
-      url: `${siteUrl}/surname/${slug}`,
+    })),
+    ...surnamePages.map(({ slug, locale, updatedAt }) => ({
+      url: `${siteUrl}${withLocale(`/surname/${slug}`, locale)}`,
       lastModified: new Date(updatedAt),
       changeFrequency: "monthly" as const,
       priority: 0.7,

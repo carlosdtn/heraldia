@@ -5,7 +5,9 @@ import { useState } from "react";
 
 import { useI18n } from "@/components/i18n/language-provider";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { withLocale } from "@/lib/i18n/url";
 import type { GeneratedEmblem, ResearchItem } from "@/lib/schemas/generation";
+import type { VisualBrief, VisualSymbol } from "@/lib/schemas/visual-brief";
 import { emblemSharePath } from "@/lib/storage/emblem-url";
 
 import styles from "./heraldia.module.css";
@@ -32,6 +34,21 @@ const CONFIDENCE_KEYS: Record<
   medium: "confidence.medium",
   low: "confidence.low",
   unknown: "confidence.unknown",
+};
+
+const EMBLEM_TYPE_KEYS: Record<VisualBrief["emblemType"], MessageKey> = {
+  "heraldic-shield": "emblemType.heraldic-shield",
+  seal: "emblemType.seal",
+  medallion: "emblemType.medallion",
+  "geometric-emblem": "emblemType.geometric-emblem",
+  "textile-emblem": "emblemType.textile-emblem",
+  "modern-family-mark": "emblemType.modern-family-mark",
+};
+
+const SYMBOL_CONTEXT_KEYS: Record<VisualSymbol["context"], MessageKey> = {
+  "surname-origin": "symbolContext.surname-origin",
+  "family-branch": "symbolContext.family-branch",
+  "cultural-interpretation": "symbolContext.cultural-interpretation",
 };
 
 function placeLabel(
@@ -150,7 +167,10 @@ export function ResultPanel({
           </span>
         </div>
         {item.slug ? (
-          <a className={styles.canonicalLink} href={`/surname/${item.slug}`}>
+          <a
+            className={styles.canonicalLink}
+            href={withLocale(`/surname/${item.slug}`, item.locale)}
+          >
             {t("result.viewSurname")}
           </a>
         ) : null}
@@ -206,7 +226,7 @@ export function ResultPanel({
           )}
           <span className={styles.imageCaption}>
             {t("result.originalEmblem")} ·{" "}
-            {visualBrief.emblemType.replaceAll("-", " ")}
+            {t(EMBLEM_TYPE_KEYS[visualBrief.emblemType])}
           </span>
         </div>
         <figcaption className={styles.figureActions}>
@@ -231,7 +251,10 @@ export function ResultPanel({
           {emblem?.status === "ready" && emblem.emblem.id ? (
             <a
               className={styles.secondaryButton}
-              href={emblemSharePath(research.surname, emblem.emblem.id)}
+              href={withLocale(
+                emblemSharePath(research.surname, emblem.emblem.id),
+                emblem.emblem.locale,
+              )}
               target="_blank"
               rel="noreferrer"
             >
@@ -325,7 +348,7 @@ export function ResultPanel({
                 <span className={styles.symbolMark} />
                 <strong>{symbol.name}</strong>
                 <p>{symbol.meaning}</p>
-                <small>{symbol.context.replaceAll("-", " ")}</small>
+                <small>{t(SYMBOL_CONTEXT_KEYS[symbol.context])}</small>
               </div>
             ),
           )}

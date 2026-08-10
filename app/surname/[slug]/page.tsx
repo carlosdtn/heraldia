@@ -6,6 +6,7 @@ import { OriginMap } from "@/app/e/[id]/origin-map";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/url";
 import { getSurnamePage } from "@/lib/research/surname-pages";
 import type { Confidence, GeographicPlace } from "@/lib/schemas/research";
 
@@ -39,19 +40,26 @@ function placeLabel(
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { t } = await getServerTranslator();
+  const { locale, t } = await getServerTranslator();
   const { slug } = await params;
-  const page = await getSurnamePage(slug);
-  if (!page) return { title: "Surname not found — Heraldia" };
+  const page = await getSurnamePage(slug, locale);
+  if (!page) return { title: t("surname.notFoundTitle") };
   const title = t("surname.metaTitle", { surname: page.displaySurname });
   const description =
     page.research?.researchSummary ??
     t("surname.metaDescription", { surname: page.displaySurname });
-  const url = `${siteUrl}/surname/${page.slug}`;
+  const path = `/surname/${page.slug}`;
+  const url = `${siteUrl}${withLocale(path, locale)}`;
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: {
+        en: `${siteUrl}${withLocale(path, "en")}`,
+        es: `${siteUrl}${withLocale(path, "es")}`,
+      },
+    },
     robots: page.research
       ? { index: true, follow: true }
       : { index: false, follow: true },
@@ -90,7 +98,7 @@ function Claim({
 export default async function SurnamePage({ params }: Props) {
   const { locale, t } = await getServerTranslator();
   const { slug } = await params;
-  const page = await getSurnamePage(slug);
+  const page = await getSurnamePage(slug, locale);
   if (!page) notFound();
   const research = page.research;
 
@@ -99,7 +107,7 @@ export default async function SurnamePage({ params }: Props) {
       <main className={styles.page}>
         <div className={styles.container}>
           <header className={styles.pageHeader}>
-            <Link className={styles.brand} href="/">
+            <Link className={styles.brand} href={withLocale("/", locale)}>
               Heraldia
             </Link>
             <LanguageToggle />
@@ -108,7 +116,10 @@ export default async function SurnamePage({ params }: Props) {
             <span>{t("surname.archive")}</span>
             <h1>{page.displaySurname}</h1>
             <p>{t("surname.empty")}</p>
-            <Link className={styles.primaryButton} href="/">
+            <Link
+              className={styles.primaryButton}
+              href={withLocale("/", locale)}
+            >
               {t("surname.research")}
             </Link>
           </section>
@@ -151,7 +162,7 @@ export default async function SurnamePage({ params }: Props) {
     <main className={styles.page}>
       <div className={styles.container}>
         <header className={styles.pageHeader}>
-          <Link className={styles.brand} href="/">
+          <Link className={styles.brand} href={withLocale("/", locale)}>
             Heraldia
           </Link>
           <LanguageToggle />
@@ -252,7 +263,7 @@ export default async function SurnamePage({ params }: Props) {
         </section>
 
         <div className={styles.actions}>
-          <Link className={styles.primaryButton} href="/">
+          <Link className={styles.primaryButton} href={withLocale("/", locale)}>
             {t("surname.createEmblem")}
           </Link>
         </div>

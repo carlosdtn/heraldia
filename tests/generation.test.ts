@@ -8,16 +8,16 @@ import { testPng, testVisualBrief } from "@/tests/helpers/visual-brief";
 
 describe("generated emblem persistence", () => {
   test("accepts the network-free PNG fixture", () => {
-    expect(
-      generatedEmblemSchema.safeParse({
-        surname: "Castañeda",
-        imageBase64: testPng,
-        mimeType: "image/png",
-        model: "fixture",
-        visualBrief: testVisualBrief,
-        id: null,
-      }).success,
-    ).toBe(true);
+    const generated = generatedEmblemSchema.parse({
+      surname: "Castañeda",
+      locale: "es",
+      imageBase64: testPng,
+      mimeType: "image/png",
+      model: "fixture",
+      visualBrief: testVisualBrief,
+      id: null,
+    });
+    expect(generated.locale).toBe("es");
   });
 
   test("strips image base64 from local draft metadata", () => {

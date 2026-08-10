@@ -113,6 +113,7 @@ export async function loadLocalDraft(): Promise<
           surname,
           {
             surname: emblem.surname,
+            locale: emblem.locale,
             imageBase64: await blobToBase64(blob),
             mimeType: emblem.mimeType,
             model: emblem.model,

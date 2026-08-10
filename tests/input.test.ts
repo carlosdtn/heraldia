@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-
+import { withLocale } from "@/lib/i18n/url";
 import {
   heraldiaInputSchema,
   normalizeSurnameForSearch,
@@ -54,5 +54,12 @@ describe("surname input", () => {
     expect(emblemIdFromParam(id)).toBe(id);
     expect(emblemIdFromParam(`garcia-lopez-${id}`)).toBe(id);
     expect(emblemIdFromParam("garcia-lopez-not-an-id")).toBeNull();
+  });
+
+  test("uses one stable language query parameter for shareable URLs", () => {
+    expect(withLocale("/surname/munoz", "es")).toBe("/surname/munoz?lang=es");
+    expect(withLocale("/surname/munoz?lang=en", "es")).toBe(
+      "/surname/munoz?lang=es",
+    );
   });
 });

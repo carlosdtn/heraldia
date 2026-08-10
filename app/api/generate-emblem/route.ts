@@ -44,11 +44,14 @@ export async function POST(request: Request) {
         if (bytes) {
           return NextResponse.json(
             {
-              surname: canonical.surname,
+              // The image is canonical, but response metadata belongs to this
+              // caller. Preserve their spelling and generated-content locale.
+              surname: input.visualBrief.surname,
+              locale: input.locale,
               imageBase64: Buffer.from(bytes).toString("base64"),
               mimeType: "image/png",
               model: canonical.model,
-              visualBrief: canonical.visual_brief,
+              visualBrief: input.visualBrief,
               id: null,
             },
             { headers: { "Cache-Control": "no-store" } },
@@ -76,6 +79,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         surname: input.visualBrief.surname,
+        locale: input.locale,
         imageBase64,
         mimeType: "image/png",
         model,

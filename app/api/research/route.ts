@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { translate } from "@/lib/i18n/messages";
 import { researchSurname } from "@/lib/research/research-surname";
 import { registerSurnamePage } from "@/lib/research/surname-pages";
 import type { ResearchItem, SafeError } from "@/lib/schemas/generation";
@@ -13,9 +14,6 @@ import { buildVisualBrief } from "@/lib/visual/build-visual-brief";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
-
-const DISCLAIMER =
-  "These are original artistic emblems inspired by the documented or probable historical, linguistic, and geographic context of a surname. They do not establish ancestry, nobility, ownership, or heraldic rights.";
 
 function safeError(error: unknown, surname: string): SafeError {
   // The client only ever sees an opaque code, so this is the only place the
@@ -57,8 +55,13 @@ export async function POST(request: Request) {
       const research = await researchSurname(
         input.surname,
         input.familyContext,
+        input.locale,
       );
-      const visualBrief = await buildVisualBrief(research, input.style);
+      const visualBrief = await buildVisualBrief(
+        research,
+        input.style,
+        input.locale,
+      );
       const slug = await registerSurnamePage(
         research.normalizedSurname,
         research.surname,
@@ -66,6 +69,7 @@ export async function POST(request: Request) {
       result = {
         status: "fulfilled",
         surname: input.surname,
+        locale: input.locale,
         slug,
         research,
         visualBrief,
@@ -78,7 +82,10 @@ export async function POST(request: Request) {
       };
     }
     return NextResponse.json(
-      { results: [result], disclaimer: DISCLAIMER },
+      {
+        results: [result],
+        disclaimer: translate(input.locale, "results.disclaimer"),
+      },
       {
         headers: {
           "X-RateLimit-Limit": String(lease.limit),

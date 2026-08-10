@@ -78,7 +78,9 @@ bun run build
 
 Surname research is public-record material and does not vary between visitors, so results are cached in Supabase and reused. A hit skips the model entirely, which removes both the per-request cost and the dominant share of the latency.
 
-The cache is keyed on the normalized surname alone. Family context is user-declared, is not evidence, and never enters the key or the stored payload — `writeCachedResearch` strips it at the boundary, and the caller's own context is re-applied on read. Entries become eligible for refresh after `RESEARCH_CACHE_TTL_DAYS` because every source carries a visible `retrievedAt`. The permanent `/surname/[slug]` registry may keep the last cached version available while a refresh is pending, so canonical URLs do not disappear.
+The cache is keyed on the normalized surname and generated-content language. Family context is user-declared, is not evidence, and never enters the key or the stored payload — `writeCachedResearch` strips it at the boundary, and the caller's own context is re-applied on read. Entries become eligible for refresh after `RESEARCH_CACHE_TTL_DAYS` because every source carries a visible `retrievedAt`. The permanent `/surname/[slug]` registry may keep the last cached version available while a refresh is pending, so canonical URLs do not disappear.
+
+English and Spanish interface copy is selected with the stable `?lang=en` or `?lang=es` query parameter. The selected language is sent with a new research request, so generated research and visual-brief prose are produced and cached in that language. Changing the toggle afterward translates only the interface; it never rewrites or machine-translates an existing result.
 
 The cache is an optimization, never a dependency. A missing migration, an unreachable database, or a row written by an older schema all degrade to a live model call rather than failing the request, so the code and the migration can be deployed in either order.
 
@@ -101,7 +103,8 @@ Supabase executes acquisition atomically inside Postgres, so limits remain consi
 - The surname and optional family context are sent to the configured research provider.
 - Visual briefs are sent to OpenAI for image generation.
 - API keys remain on the server.
-- Shared research is persisted by normalized surname with family context removed.
+- Shared research is persisted by normalized surname and output language, with
+  family context removed.
 - A canonical surname-and-style image may be stored internally and reused, but
   it has no public personal page by default.
 - Personal variations remain in the browser until the visitor explicitly
@@ -131,7 +134,8 @@ through a transaction-protected Postgres function. Equivalent normalized input
 reuses the same slug. If distinct spellings collapse to the same ASCII slug,
 the later entry receives a stable numeric suffix such as `pena-2`.
 
-`/surname/[slug]` is the indexable public-record surface. Personal emblem pages
+`/surname/[slug]?lang=en|es` is the indexable public-record surface in the
+requested generated-content language. Personal emblem pages
 use `/e/[surname]-[uuid]`, remain `noindex`, and are available only after the
 visitor chooses **Share**. Legacy `/e/[uuid]` links redirect permanently to the
 cosmetic surname URL.

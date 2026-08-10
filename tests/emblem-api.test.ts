@@ -24,7 +24,7 @@ mock.module("@/lib/storage/emblem-store", () => ({
     canonicalFound
       ? {
           id: "11111111-1111-4111-8111-111111111111",
-          surname: "Castañeda",
+          surname: "CASTAÑEDA",
           style: "traditional-heraldic",
           visual_brief: testVisualBrief,
           model: "fixture",
@@ -63,6 +63,7 @@ function publishRequest(imageBase64 = testPng) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       surname: "Castañeda",
+      locale: "es",
       imageBase64,
       mimeType: "image/png",
       model: "fixture",
@@ -97,13 +98,18 @@ describe("emblem generation API", () => {
       generateRequest({
         visualBrief: testVisualBrief,
         style: "traditional-heraldic",
+        locale: "es",
       }),
     );
 
     expect(response.status).toBe(200);
     expect(generationCalls).toBe(0);
     expect(response.headers.get("x-ratelimit-limit")).toBeNull();
-    expect((await response.json()).id).toBeNull();
+    const body = await response.json();
+    expect(body.id).toBeNull();
+    expect(body.surname).toBe(testVisualBrief.surname);
+    expect(body.locale).toBe("es");
+    expect(body.visualBrief).toEqual(testVisualBrief);
   });
 
   test("generates and returns an image even when Supabase persistence fails", async () => {

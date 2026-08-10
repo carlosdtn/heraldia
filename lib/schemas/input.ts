@@ -94,6 +94,7 @@ export const heraldiaInputSchema = z.object({
   surname: surnameSchema,
   familyContext: familyContextSchema,
   style: z.enum(STYLE_VALUES),
+  locale: z.enum(["en", "es"]).default("en"),
 });
 
 export type HeraldiaInput = z.infer<typeof heraldiaInputSchema>;

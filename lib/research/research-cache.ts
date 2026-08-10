@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getEnv } from "@/lib/config/env";
+import type { Locale } from "@/lib/i18n/messages";
 import type { HeraldiaStyle } from "@/lib/schemas/input";
 import {
   type SurnameResearch,
@@ -15,7 +16,7 @@ import { createSupabaseAdmin } from "@/lib/supabase/admin";
 // The shared tier from AGENTS.md. Two invariants hold this apart from user
 // data, and both are enforced here rather than trusted to callers:
 //
-//   1. The key is the normalized surname alone.
+//   1. The key is the normalized surname plus output language.
 //   2. `familyBranch` — the only user-declared field in a research object — is
 //      stripped before the row is written, and re-supplied by the caller on
 //      read. Nothing one visitor typed can reach another.
@@ -33,12 +34,13 @@ function enabled() {
 
 export async function readCachedResearch(
   normalizedSurname: string,
+  locale: Locale,
 ): Promise<SurnameResearch | null> {
   if (!enabled()) return null;
   try {
     const { data, error } = await createSupabaseAdmin().rpc(
       "read_heraldia_research_cache",
-      { p_normalized_surname: normalizedSurname },
+      { p_normalized_surname: normalizedSurname, p_locale: locale },
     );
     // A miss and a broken cache both fall through to a live call, but only one
     // of them is a problem, so they must not look identical in the logs.
@@ -65,7 +67,10 @@ export async function readCachedResearch(
   }
 }
 
-export async function writeCachedResearch(research: SurnameResearch) {
+export async function writeCachedResearch(
+  research: SurnameResearch,
+  locale: Locale,
+) {
   if (!enabled()) return;
   try {
     // Stripped at the boundary so no call site can leak user-declared context
@@ -75,6 +80,7 @@ export async function writeCachedResearch(research: SurnameResearch) {
       "write_heraldia_research_cache",
       {
         p_normalized_surname: research.normalizedSurname,
+        p_locale: locale,
         p_research: shareable,
         p_research_model: getEnv().RESEARCH_MODEL,
         p_ttl_days: ttlDays(),
@@ -93,12 +99,17 @@ export async function writeCachedResearch(research: SurnameResearch) {
 export async function readCachedVisualBrief(
   normalizedSurname: string,
   style: HeraldiaStyle,
+  locale: Locale,
 ): Promise<VisualBrief | null> {
   if (!enabled()) return null;
   try {
     const { data, error } = await createSupabaseAdmin().rpc(
       "read_heraldia_visual_brief_cache",
-      { p_normalized_surname: normalizedSurname, p_style: style },
+      {
+        p_normalized_surname: normalizedSurname,
+        p_style: style,
+        p_locale: locale,
+      },
     );
     if (error) {
       console.error("[visual-brief-cache] read failed", error);
@@ -123,6 +134,7 @@ export async function readCachedVisualBrief(
 export async function writeCachedVisualBrief(
   normalizedSurname: string,
   style: HeraldiaStyle,
+  locale: Locale,
   visualBrief: VisualBrief,
 ) {
   if (!enabled()) return;
@@ -132,6 +144,7 @@ export async function writeCachedVisualBrief(
       {
         p_normalized_surname: normalizedSurname,
         p_style: style,
+        p_locale: locale,
         p_visual_brief: visualBrief,
         p_research_model: getEnv().RESEARCH_MODEL,
         p_ttl_days: ttlDays(),

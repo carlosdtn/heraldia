@@ -14,6 +14,7 @@ import {
   responseJson,
 } from "@/lib/client/api-error";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { withLocale } from "@/lib/i18n/url";
 import {
   type GeneratedEmblem,
   generatedEmblemSchema,
@@ -92,7 +93,7 @@ const ERROR_MESSAGE_KEYS: Record<string, MessageKey> = {
 };
 
 export function HeraldiaApp() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const loadingMessages = [
     t("loading.origin"),
     t("loading.sources"),
@@ -173,6 +174,7 @@ export function HeraldiaApp() {
         approximatePeriod: form.approximatePeriod,
       },
       style: form.style,
+      locale,
     });
   }
 
@@ -215,6 +217,7 @@ export function HeraldiaApp() {
         body: JSON.stringify({
           visualBrief: item.visualBrief,
           style: input.style,
+          locale: item.locale,
           variationInstruction: null,
           regenerate,
         }),
@@ -302,6 +305,7 @@ export function HeraldiaApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           surname: emblem.surname,
+          locale: emblem.locale,
           imageBase64: emblem.imageBase64,
           mimeType: emblem.mimeType,
           model: emblem.model,
@@ -616,7 +620,7 @@ export function HeraldiaApp() {
           <span className={styles.footerSeparator} aria-hidden="true">
             ·
           </span>
-          <a href="/privacy">{t("footer.privacy")}</a>
+          <a href={withLocale("/privacy", locale)}>{t("footer.privacy")}</a>
         </footer>
         <RateLimitModal
           error={rateLimitError}

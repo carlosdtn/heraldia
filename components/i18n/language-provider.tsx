@@ -45,11 +45,24 @@ export function LanguageProvider({
   const [locale, setLocaleState] = useState(initialLocale);
 
   useEffect(() => {
+    const url = new URL(window.location.href);
+    const requested = url.searchParams.get("lang");
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isLocale(stored) && stored !== locale) {
-      setLocaleState(stored);
-      document.documentElement.lang = stored;
-      void persistServerLocale(stored).finally(() => router.refresh());
+    const preferred = isLocale(requested)
+      ? requested
+      : isLocale(stored)
+        ? stored
+        : locale;
+
+    if (!isLocale(requested)) {
+      url.searchParams.set("lang", preferred);
+      window.history.replaceState(null, "", url);
+    }
+    if (preferred !== locale) {
+      setLocaleState(preferred);
+      document.documentElement.lang = preferred;
+      window.localStorage.setItem(STORAGE_KEY, preferred);
+      void persistServerLocale(preferred).finally(() => router.refresh());
     }
   }, [locale, router]);
 
@@ -60,6 +73,9 @@ export function LanguageProvider({
         setLocaleState(nextLocale);
         document.documentElement.lang = nextLocale;
         window.localStorage.setItem(STORAGE_KEY, nextLocale);
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", nextLocale);
+        window.history.replaceState(null, "", url);
         void persistServerLocale(nextLocale).finally(() => router.refresh());
       },
       t(key, values) {

@@ -2,6 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
+import type { Locale } from "@/lib/i18n/messages";
+import { isLocale } from "@/lib/i18n/messages";
 import { surnameSlug } from "@/lib/schemas/input";
 import {
   type SurnameResearch,
@@ -62,13 +64,14 @@ export async function registerSurnamePage(
 
 export async function getSurnamePage(
   slug: string,
+  locale: Locale,
 ): Promise<SurnamePage | null> {
   const parsedSlug = slugSchema.safeParse(slug);
   if (!parsedSlug.success) return null;
   try {
     const { data, error } = await createSupabaseAdmin().rpc(
       "read_heraldia_surname_page",
-      { p_slug: parsedSlug.data },
+      { p_slug: parsedSlug.data, p_locale: locale },
     );
     if (error || !data?.[0]) return null;
     const row = surnamePageRowSchema.safeParse(data[0]);
@@ -98,8 +101,14 @@ export async function listSurnamePages() {
     if (error || !data) return [];
     return data.flatMap((row) => {
       const slug = slugSchema.safeParse(row.slug);
-      return slug.success
-        ? [{ slug: slug.data, updatedAt: row.updated_at }]
+      return slug.success && isLocale(row.locale)
+        ? [
+            {
+              slug: slug.data,
+              locale: row.locale,
+              updatedAt: row.updated_at,
+            },
+          ]
         : [];
     });
   } catch (error) {

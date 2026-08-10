@@ -5,7 +5,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/url";
 import { STYLE_LABELS } from "@/lib/schemas/input";
+import type { VisualBrief } from "@/lib/schemas/visual-brief";
 import { getEmblem } from "@/lib/storage/emblem-store";
 import { emblemIdFromParam, emblemSharePath } from "@/lib/storage/emblem-url";
 
@@ -25,12 +27,21 @@ const STYLE_MESSAGE_KEYS: Record<string, MessageKey> = {
   "epic-fantasy": "style.epic-fantasy",
 };
 
+const EMBLEM_TYPE_KEYS: Record<VisualBrief["emblemType"], MessageKey> = {
+  "heraldic-shield": "emblemType.heraldic-shield",
+  seal: "emblemType.seal",
+  medallion: "emblemType.medallion",
+  "geometric-emblem": "emblemType.geometric-emblem",
+  "textile-emblem": "emblemType.textile-emblem",
+  "modern-family-mark": "emblemType.modern-family-mark",
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { t } = await getServerTranslator();
+  const { locale, t } = await getServerTranslator();
   const { id } = await params;
   const emblemId = emblemIdFromParam(id);
   const emblem = emblemId ? await getEmblem(emblemId) : null;
-  if (!emblem) return { title: "Emblem not found — Heraldia" };
+  if (!emblem) return { title: t("emblem.notFoundTitle") };
 
   const style = STYLE_MESSAGE_KEYS[emblem.style]
     ? t(STYLE_MESSAGE_KEYS[emblem.style])
@@ -46,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      url: `${siteUrl}${emblemSharePath(emblem.surname, emblem.id)}`,
+      url: `${siteUrl}${withLocale(emblemSharePath(emblem.surname, emblem.id), locale)}`,
       type: "article",
     },
     // Metadata fields are shallow-merged with the parent layout, so `card`
@@ -62,24 +73,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmblemPage({ params }: Props) {
-  const { t } = await getServerTranslator();
+  const { locale, t } = await getServerTranslator();
   const { id } = await params;
   const emblemId = emblemIdFromParam(id);
   const emblem = emblemId ? await getEmblem(emblemId) : null;
   if (!emblem) notFound();
 
   const sharePath = emblemSharePath(emblem.surname, emblem.id);
-  if (`/e/${id}` !== sharePath) permanentRedirect(sharePath);
+  if (`/e/${id}` !== sharePath)
+    permanentRedirect(withLocale(sharePath, locale));
 
   const { visual_brief: brief } = emblem;
   const symbols = [...brief.primarySymbols, ...brief.secondarySymbols];
-  const shareUrl = `${siteUrl}${sharePath}`;
+  const shareUrl = `${siteUrl}${withLocale(sharePath, locale)}`;
 
   return (
     <main className={styles.page}>
       <div className={styles.container}>
         <header className={styles.pageHeader}>
-          <Link className={styles.brand} href="/">
+          <Link className={styles.brand} href={withLocale("/", locale)}>
             Heraldia
           </Link>
           <LanguageToggle />
@@ -97,7 +109,7 @@ export default async function EmblemPage({ params }: Props) {
             />
             <figcaption className={styles.caption}>
               {t("result.originalEmblem")} ·{" "}
-              {brief.emblemType.replaceAll("-", " ")}
+              {t(EMBLEM_TYPE_KEYS[brief.emblemType])}
             </figcaption>
           </figure>
 
@@ -157,7 +169,10 @@ export default async function EmblemPage({ params }: Props) {
           ) : null}
 
           <div className={styles.actions}>
-            <Link className={styles.primaryButton} href="/">
+            <Link
+              className={styles.primaryButton}
+              href={withLocale("/", locale)}
+            >
               {t("emblem.create")}
             </Link>
             <CopyLinkButton url={shareUrl} />

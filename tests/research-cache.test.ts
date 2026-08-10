@@ -75,11 +75,19 @@ beforeEach(() => {
 });
 
 describe("research cache", () => {
+  test("generates fixture prose in the requested language", () => {
+    const english = sampleResearch("Salazar", familyContext, "en");
+    const spanish = sampleResearch("Salazar", familyContext, "es");
+
+    expect(english.researchSummary).toContain("Fixture research");
+    expect(spanish.researchSummary).toContain("Investigación de prueba");
+  });
+
   test("never writes user-declared family context to the shared tier", async () => {
     const research = sampleResearch("Salazar", familyContext);
     expect(research.familyBranch).not.toBeNull();
 
-    await writeCachedResearch(research);
+    await writeCachedResearch(research, "es");
 
     const write = calls.find(
       (call) => call.name === "write_heraldia_research_cache",
@@ -90,30 +98,31 @@ describe("research cache", () => {
     expect(JSON.stringify(stored)).not.toContain("Tarma");
   });
 
-  test("keys the shared tier on the normalized surname alone", async () => {
-    await writeCachedResearch(sampleResearch("Salazar", familyContext));
+  test("keys the shared tier on normalized surname and language", async () => {
+    await writeCachedResearch(sampleResearch("Salazar", familyContext), "es");
 
     const write = calls.find(
       (call) => call.name === "write_heraldia_research_cache",
     );
     expect(write?.args.p_normalized_surname).toBe("salazar");
+    expect(write?.args.p_locale).toBe("es");
   });
 
   test("treats an entry that fails the current schema as a miss", async () => {
     readResult = { surname: "Salazar", unexpected: true };
-    expect(await readCachedResearch("salazar")).toBeNull();
+    expect(await readCachedResearch("salazar", "en")).toBeNull();
   });
 
   test("returns a parseable entry", async () => {
     readResult = { ...sampleResearch("Salazar", familyContext) };
-    const cached = await readCachedResearch("salazar");
+    const cached = await readCachedResearch("salazar", "en");
     expect(cached?.normalizedSurname).toBe("salazar");
   });
 
   test("does not touch the database when disabled", async () => {
     process.env.RESEARCH_CACHE_ENABLED = "false";
-    expect(await readCachedResearch("salazar")).toBeNull();
-    await writeCachedResearch(sampleResearch("Salazar", familyContext));
+    expect(await readCachedResearch("salazar", "en")).toBeNull();
+    await writeCachedResearch(sampleResearch("Salazar", familyContext), "en");
     expect(calls).toHaveLength(0);
   });
 });
@@ -121,29 +130,51 @@ describe("research cache", () => {
 describe("visual brief cache", () => {
   test("keys on surname and style together", async () => {
     const research = sampleResearch("Salazar", familyContext);
-    const brief = await buildVisualBrief(research, "iberian-medieval");
+    const brief = await buildVisualBrief(research, "iberian-medieval", "es");
 
-    await writeCachedVisualBrief("salazar", "iberian-medieval", brief);
+    await writeCachedVisualBrief("salazar", "iberian-medieval", "es", brief);
 
     const write = calls.find(
       (call) => call.name === "write_heraldia_visual_brief_cache",
     );
     expect(write?.args.p_normalized_surname).toBe("salazar");
     expect(write?.args.p_style).toBe("iberian-medieval");
+    expect(write?.args.p_locale).toBe("es");
   });
 
   test("treats an entry that fails the current schema as a miss", async () => {
     readResult = { surname: "Salazar", emblemType: "not-a-real-type" };
     expect(
-      await readCachedVisualBrief("salazar", "iberian-medieval"),
+      await readCachedVisualBrief("salazar", "iberian-medieval", "en"),
     ).toBeNull();
   });
 
   test("does not touch the database when disabled", async () => {
     process.env.RESEARCH_CACHE_ENABLED = "false";
     expect(
-      await readCachedVisualBrief("salazar", "iberian-medieval"),
+      await readCachedVisualBrief("salazar", "iberian-medieval", "en"),
     ).toBeNull();
     expect(calls).toHaveLength(0);
+  });
+
+  test("migration keeps language caches separate and legacy calls compatible", async () => {
+    const migration = await Bun.file(
+      new URL(
+        "../supabase/migrations/20260810051824_localize_research_cache.sql",
+        import.meta.url,
+      ),
+    ).text();
+
+    expect(migration).toContain("primary key (normalized_surname, locale)");
+    expect(migration).toContain(
+      "primary key (normalized_surname, style, locale)",
+    );
+    expect(migration).toContain(
+      "returns table (slug text, locale text, updated_at timestamptz)",
+    );
+    expect(migration).toContain("Legacy calls use");
+    expect(migration).toContain(
+      "revoke execute on function public.read_heraldia_research_cache(text, text)",
+    );
   });
 });

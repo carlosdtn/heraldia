@@ -31,6 +31,7 @@ export type Database = {
       heraldia_research_cache: {
         Row: {
           normalized_surname: string;
+          locale: "en" | "es";
           research: unknown;
           research_model: string;
           created_at: string;
@@ -38,12 +39,14 @@ export type Database = {
         };
         Insert: {
           normalized_surname: string;
+          locale?: "en" | "es";
           research: unknown;
           research_model: string;
           created_at?: string;
           expires_at: string;
         };
         Update: {
+          locale?: "en" | "es";
           research?: unknown;
           research_model?: string;
           created_at?: string;
@@ -90,6 +93,7 @@ export type Database = {
         Row: {
           normalized_surname: string;
           style: string;
+          locale: "en" | "es";
           visual_brief: unknown;
           research_model: string;
           created_at: string;
@@ -98,12 +102,14 @@ export type Database = {
         Insert: {
           normalized_surname: string;
           style: string;
+          locale?: "en" | "es";
           visual_brief: unknown;
           research_model: string;
           created_at?: string;
           expires_at: string;
         };
         Update: {
+          locale?: "en" | "es";
           visual_brief?: unknown;
           research_model?: string;
           created_at?: string;
@@ -163,7 +169,7 @@ export type Database = {
         Returns: undefined;
       };
       read_heraldia_research_cache: {
-        Args: { p_normalized_surname: string };
+        Args: { p_normalized_surname: string; p_locale: "en" | "es" };
         Returns: Array<{
           research: unknown;
           research_model: string;
@@ -173,6 +179,7 @@ export type Database = {
       write_heraldia_research_cache: {
         Args: {
           p_normalized_surname: string;
+          p_locale: "en" | "es";
           p_research: unknown;
           p_research_model: string;
           p_ttl_days: number;
@@ -180,7 +187,11 @@ export type Database = {
         Returns: undefined;
       };
       read_heraldia_visual_brief_cache: {
-        Args: { p_normalized_surname: string; p_style: string };
+        Args: {
+          p_normalized_surname: string;
+          p_style: string;
+          p_locale: "en" | "es";
+        };
         Returns: Array<{
           visual_brief: unknown;
           research_model: string;
@@ -191,6 +202,7 @@ export type Database = {
         Args: {
           p_normalized_surname: string;
           p_style: string;
+          p_locale: "en" | "es";
           p_visual_brief: unknown;
           p_research_model: string;
           p_ttl_days: number;
@@ -206,7 +218,7 @@ export type Database = {
         Returns: string;
       };
       read_heraldia_surname_page: {
-        Args: { p_slug: string };
+        Args: { p_slug: string; p_locale: "en" | "es" };
         Returns: Array<{
           slug: string;
           normalized_surname: string;
@@ -218,7 +230,11 @@ export type Database = {
       };
       list_heraldia_surname_pages: {
         Args: Record<string, never>;
-        Returns: Array<{ slug: string; updated_at: string }>;
+        Returns: Array<{
+          slug: string;
+          locale: "en" | "es";
+          updated_at: string;
+        }>;
       };
     };
     Enums: Record<string, never>;

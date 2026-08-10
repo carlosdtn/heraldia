@@ -50,7 +50,7 @@ describe("permanent surname slugs", () => {
   });
 
   test("rejects malformed public slugs without querying Supabase", async () => {
-    expect(await getSurnamePage("Muñoz/../../admin")).toBeNull();
+    expect(await getSurnamePage("Muñoz/../../admin", "en")).toBeNull();
     expect(calls).toHaveLength(0);
   });
 
@@ -75,9 +75,13 @@ describe("permanent surname slugs", () => {
       error: null,
     });
 
-    const page = await getSurnamePage("castaneda");
+    const page = await getSurnamePage("castaneda", "es");
     expect(page?.research?.familyBranch).toBeNull();
     expect(JSON.stringify(page)).not.toContain("Tarma");
+    expect(calls[0]?.args).toEqual({
+      p_slug: "castaneda",
+      p_locale: "es",
+    });
   });
 
   test("migration serializes concurrent assignments and enforces unique slugs", async () => {

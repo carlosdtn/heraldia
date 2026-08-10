@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { withLocale } from "@/lib/i18n/url";
 
 import styles from "./privacy.module.css";
 
@@ -25,7 +26,8 @@ const copy = {
       {
         title: "Shared surname research",
         paragraphs: [
-          "Public-record surname research is cached by normalized surname and may be reused for every visitor. Family context is removed before this shared copy is stored.",
+          "Public-record surname research is cached by normalized surname and generated-content language and may be reused for every visitor requesting that language. Family context is removed before this shared copy is stored.",
+          "The language toggle translates the interface. New research is generated in the selected language, while existing generated research and emblem descriptions are never automatically translated when the toggle changes.",
           "Research becomes eligible for refresh after 30 days. A permanent surname page may retain the latest available version so its URL does not disappear while research is refreshed.",
         ],
       },
@@ -78,7 +80,8 @@ const copy = {
       {
         title: "Investigación compartida del apellido",
         paragraphs: [
-          "La investigación de registros públicos se almacena por apellido normalizado y puede reutilizarse para todos los visitantes. El contexto familiar se elimina antes de guardar esta copia compartida.",
+          "La investigación de registros públicos se almacena por apellido normalizado e idioma del contenido generado, y puede reutilizarse para visitantes que soliciten ese idioma. El contexto familiar se elimina antes de guardar esta copia compartida.",
+          "El selector de idioma traduce la interfaz. Las investigaciones nuevas se generan en el idioma elegido; una investigación y las descripciones de un emblema ya generados nunca se traducen automáticamente al cambiar el selector.",
           "La investigación puede actualizarse después de 30 días. Una página permanente del apellido puede conservar la última versión disponible para que su URL no desaparezca durante una actualización.",
         ],
       },
@@ -118,9 +121,21 @@ const copy = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getServerTranslator();
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://heraldia.carlostarmeno.com";
+  const path = "/privacy";
+  const canonical = `${siteUrl}${withLocale(path, locale)}`;
   return {
     title: `${copy[locale].title} — Heraldia`,
     description: copy[locale].description,
+    alternates: {
+      canonical,
+      languages: {
+        en: `${siteUrl}${withLocale(path, "en")}`,
+        es: `${siteUrl}${withLocale(path, "es")}`,
+      },
+    },
+    openGraph: { url: canonical },
   };
 }
 
@@ -131,7 +146,7 @@ export default async function PrivacyPage() {
     <main className={styles.page}>
       <div className={styles.container}>
         <header className={styles.header}>
-          <Link className={styles.brand} href="/">
+          <Link className={styles.brand} href={withLocale("/", locale)}>
             Heraldia
           </Link>
           <LanguageToggle />
@@ -159,7 +174,7 @@ export default async function PrivacyPage() {
             </a>
             .
           </p>
-          <Link className={styles.back} href="/">
+          <Link className={styles.back} href={withLocale("/", locale)}>
             {content.back}
           </Link>
         </article>
