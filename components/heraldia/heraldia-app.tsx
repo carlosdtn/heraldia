@@ -119,6 +119,8 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
     null,
   );
   const rateLimitFocusRef = useRef<HTMLElement | null>(null);
+  const progressRef = useRef<HTMLElement | null>(null);
+  const shouldScrollToProgressRef = useRef(false);
 
   function rememberRequestFocus() {
     rateLimitFocusRef.current =
@@ -168,6 +170,20 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
       1800,
     );
     return () => window.clearInterval(timer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "researching" || !shouldScrollToProgressRef.current) return;
+    const animationFrame = window.requestAnimationFrame(() => {
+      progressRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      });
+      shouldScrollToProgressRef.current = false;
+    });
+    return () => window.cancelAnimationFrame(animationFrame);
   }, [phase]);
 
   function buildInput(): HeraldiaInput {
@@ -265,6 +281,7 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
       return;
     }
 
+    shouldScrollToProgressRef.current = true;
     setPhase("researching");
     setLoadingStep(0);
     setResults([]);
@@ -527,7 +544,11 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
         </section>
 
         {isBusy && results.length === 0 ? (
-          <section className={styles.loading} aria-live="polite">
+          <section
+            className={styles.loading}
+            aria-live="polite"
+            ref={progressRef}
+          >
             <div className={styles.loadingEmblem}>
               <div />
               <div />
@@ -547,7 +568,7 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
         ) : null}
 
         {results.length ? (
-          <section className={styles.results}>
+          <section className={styles.results} ref={progressRef}>
             <div className={styles.resultsTitle}>
               <h2>{results.map((item) => item.surname).join(" · ")}</h2>
               <span className={styles.resultsTitleMeta}>
