@@ -401,7 +401,7 @@ export function HeraldiaApp() {
                 onChange={(event) =>
                   setForm({ ...form, surname: event.target.value })
                 }
-                placeholder="Quispe"
+                placeholder="Castañeda"
                 maxLength={60}
               />
             </label>
@@ -412,7 +412,7 @@ export function HeraldiaApp() {
                 onChange={(event) =>
                   setForm({ ...form, countryOrRegion: event.target.value })
                 }
-                placeholder="Peru"
+                placeholder={t("form.countryPlaceholder")}
                 maxLength={80}
               />
             </label>
@@ -423,7 +423,7 @@ export function HeraldiaApp() {
                 onChange={(event) =>
                   setForm({ ...form, provinceOrDepartment: event.target.value })
                 }
-                placeholder="Cajamarca"
+                placeholder={t("form.provincePlaceholder")}
                 maxLength={80}
               />
             </label>
@@ -487,8 +487,7 @@ export function HeraldiaApp() {
               onClick={() =>
                 setForm({
                   ...EMPTY_FORM,
-                  surname: "Quispe",
-                  countryOrRegion: "Peru",
+                  surname: "Castañeda",
                 })
               }
             >
