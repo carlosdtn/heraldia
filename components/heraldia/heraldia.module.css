@@ -1130,8 +1130,7 @@
     padding: 0 16px 80px;
   }
   .headerTagline {
-    max-width: 130px;
-    text-align: right;
+    display: none;
   }
   .hero {
     padding: 64px 0 42px;
