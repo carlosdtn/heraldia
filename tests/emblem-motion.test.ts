@@ -16,14 +16,14 @@ describe("default emblem motion", () => {
       frontOrbitAt((index / 120) * FRONT_ORBIT_PERIOD_SECONDS),
     );
 
-    expect(frontOrbitAt(0).y).toBeCloseTo(0.12);
-    expect(frontOrbitAt(FRONT_ORBIT_PERIOD_SECONDS).y).toBeCloseTo(0.12);
+    expect(frontOrbitAt(0).y).toBeCloseTo(0.16);
+    expect(frontOrbitAt(FRONT_ORBIT_PERIOD_SECONDS).y).toBeCloseTo(0.16);
     expect(
       Math.max(...samples.map(({ x }) => Math.abs(x))),
-    ).toBeLessThanOrEqual(0.055);
+    ).toBeLessThanOrEqual(0.075);
     expect(
       Math.max(...samples.map(({ y }) => Math.abs(y))),
-    ).toBeLessThanOrEqual(0.12);
+    ).toBeLessThanOrEqual(0.16);
     expect(
       samples.every(
         ({ y }) => Math.abs(DEFAULT_FRONT_ROTATION.y + y) < Math.PI / 2,

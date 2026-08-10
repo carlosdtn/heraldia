@@ -14,7 +14,7 @@ export function clampCameraDistance(distance: number) {
 export function frontOrbitAt(elapsedSeconds: number) {
   const phase = (elapsedSeconds / FRONT_ORBIT_PERIOD_SECONDS) * FULL_CIRCLE;
   return {
-    x: Math.sin(phase) * 0.055,
-    y: Math.cos(phase) * 0.12,
+    x: Math.sin(phase) * 0.075,
+    y: Math.cos(phase) * 0.16,
   };
 }
