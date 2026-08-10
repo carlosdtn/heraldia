@@ -54,6 +54,39 @@ function normalizeClaim<T extends Claim>(
   };
 }
 
+// Every source cited anywhere in a normalized SurnameResearch, keyed by
+// canonical URL. Used to verify citations a model makes *after* research is
+// normalized (e.g. in the visual brief) against evidence that is already
+// known-good, instead of trusting the model to reproduce a full source object
+// (title, publisher, sourceType, retrievedAt) byte-for-byte.
+export function collectVerifiedSources(
+  research: SurnameResearch,
+): Map<string, EvidenceSource> {
+  const collected = new Map<string, EvidenceSource>();
+  const add = (source: EvidenceSource) => {
+    try {
+      collected.set(canonicalSourceUrl(source.url), source);
+    } catch {}
+  };
+  for (const claim of [
+    research.variants,
+    research.linguisticOrigin,
+    research.surnameType,
+    research.etymology,
+    research.probableOrigin,
+    research.earliestReference,
+    research.migrationNotes,
+    research.culturalContext,
+  ]) {
+    for (const source of claim.sources) add(source);
+  }
+  for (const entry of research.currentDistribution) add(entry.source);
+  for (const reference of research.heraldicReferences) {
+    for (const source of reference.sources) add(source);
+  }
+  return collected;
+}
+
 export function normalizeEvidence(
   untrusted: SurnameResearch,
   providerSources: ProviderSource[],

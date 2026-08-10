@@ -1,21 +1,64 @@
 import { generateText, Output } from "ai";
+import { z } from "zod";
 
 import { researchModel } from "@/lib/ai/research-provider";
 import { getEnv } from "@/lib/config/env";
+import { collectVerifiedSources } from "@/lib/research/normalize-evidence";
 import {
   readCachedVisualBrief,
   writeCachedVisualBrief,
 } from "@/lib/research/research-cache";
+import { canonicalSourceUrl } from "@/lib/research/source-policy";
 import type { HeraldiaStyle } from "@/lib/schemas/input";
-import type { SurnameResearch } from "@/lib/schemas/research";
+import type { EvidenceSource, SurnameResearch } from "@/lib/schemas/research";
 import {
   type VisualBrief,
   visualBriefSchema,
+  visualSymbolSchema,
 } from "@/lib/schemas/visual-brief";
 import { buildImagePrompt } from "@/lib/visual/build-image-prompt";
 import { enforceVisualPolicy } from "@/lib/visual/visual-policy";
 
 const briefDraftSchema = visualBriefSchema.omit({ imagePrompt: true });
+
+// The wire schema for the model call below. Asking the model to reproduce a
+// full evidenceSourceSchema object per citation (exact title, publisher,
+// sourceType, an RFC3339 retrievedAt) turned out to be unreliable in practice
+// -- it would fabricate a placeholder source with an empty/invalid url rather
+// than skip a citation, which fails structured-output validation and takes
+// the whole request down with it. Asking for a bare URL string it copies from
+// the supplied research is a much smaller ask, and citedSourceUrls is
+// resolved against collectVerifiedSources() after generation: anything that
+// doesn't match a real, already-verified source is dropped rather than
+// trusted, mirroring how normalizeEvidence() treats the research object
+// itself.
+const symbolDraftSchema = visualSymbolSchema
+  .omit({ basedOnSources: true })
+  .extend({ citedSourceUrls: z.array(z.string().max(2048)).max(8) });
+
+const modelOutputSchema = briefDraftSchema
+  .omit({ primarySymbols: true, secondarySymbols: true })
+  .extend({
+    primarySymbols: z.array(symbolDraftSchema).min(1).max(4),
+    secondarySymbols: z.array(symbolDraftSchema).max(4),
+  });
+
+function resolveCitations(
+  symbols: z.infer<typeof symbolDraftSchema>[],
+  verified: Map<string, EvidenceSource>,
+) {
+  return symbols.map(({ citedSourceUrls, ...symbol }) => ({
+    ...symbol,
+    basedOnSources: citedSourceUrls.flatMap((url) => {
+      try {
+        const source = verified.get(canonicalSourceUrl(url));
+        return source ? [source] : [];
+      } catch {
+        return [];
+      }
+    }),
+  }));
+}
 
 function fixtureBrief(
   research: SurnameResearch,
@@ -81,15 +124,16 @@ export async function buildVisualBrief(
 
   const result = await generateText({
     model: researchModel(),
-    output: Output.object({ schema: briefDraftSchema }),
+    output: Output.object({ schema: modelOutputSchema }),
     // Deliberately left at the provider default. Dropping this to "low" makes
     // the model paraphrase and truncate the source URLs it is copying, which
-    // fails the absolute-URL check in visualBriefSchema. The brief has to
-    // reproduce evidence verbatim, and that is the part low reasoning loses.
+    // breaks the canonical-URL match in resolveCitations below. The brief has
+    // to reproduce evidence verbatim, and that is the part low reasoning
+    // loses.
     abortSignal: AbortSignal.timeout(45_000),
     maxRetries: 1,
     system:
-      "You create culturally appropriate visual briefs from validated surname research. Use only supplied evidence. Keep surname origin, current distribution, user-declared family branch, lineage-specific heraldry, and the new artistic emblem separate. Do not imply genealogy, nobility, or heraldic rights. Never default to a European shield; prefer a seal, medallion, geometric, textile, or modern emblem unless the evidence supports a heraldic visual tradition. Each symbol must cite only sources already present in the research.",
+      "You create culturally appropriate visual briefs from validated surname research. Use only supplied evidence. Keep surname origin, current distribution, user-declared family branch, lineage-specific heraldry, and the new artistic emblem separate. Do not imply genealogy, nobility, or heraldic rights. Never default to a European shield; prefer a seal, medallion, geometric, textile, or modern emblem unless the evidence supports a heraldic visual tradition. For each symbol, citedSourceUrls must be exact URL strings copied verbatim from a source already present in the research -- reuse the url field exactly, character for character. If no supplied source supports a symbol, leave citedSourceUrls empty; never invent, paraphrase, or leave a placeholder URL.",
     // familyBranch is withheld deliberately. It is user-declared, it is not
     // evidence, and the project's core rule is that it never alters the
     // surname's origin — yet handing it to the model let it bleed into the
@@ -98,7 +142,18 @@ export async function buildVisualBrief(
     // what allows it to be cached in the shared tier.
     prompt: `Create a concise visual brief for style ${style}. Validated research:\n${JSON.stringify({ ...research, familyBranch: null })}`,
   });
-  const draft = briefDraftSchema.parse(result.output);
+  const verifiedSources = collectVerifiedSources(research);
+  const draft = briefDraftSchema.parse({
+    ...result.output,
+    primarySymbols: resolveCitations(
+      result.output.primarySymbols,
+      verifiedSources,
+    ),
+    secondarySymbols: resolveCitations(
+      result.output.secondarySymbols,
+      verifiedSources,
+    ),
+  });
   const imagePrompt = buildImagePrompt(draft, style);
   const brief = enforceVisualPolicy({ ...draft, imagePrompt }, research);
   await writeCachedVisualBrief(research.normalizedSurname, style, {
