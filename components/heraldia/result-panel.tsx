@@ -187,6 +187,16 @@ export function ResultPanel({
           >
             Create another version
           </button>
+          {emblem?.status === "ready" && emblem.emblem.id ? (
+            <a
+              className={styles.secondaryButton}
+              href={`/e/${emblem.emblem.id}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Share
+            </a>
+          ) : null}
         </figcaption>
       </figure>
 

@@ -406,7 +406,9 @@ export function HeraldiaApp() {
           </div>
           <p className={styles.privacyLine}>
             Your surname and family context are sent to the research provider.
-            Visual briefs are sent to OpenAI. Nothing is stored on the server.
+            Visual briefs are sent to OpenAI. Each generated emblem is saved so
+            it can be shared via a public link — your family context is never
+            included.
           </p>
         </section>
 

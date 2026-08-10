@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     siteName: "Heraldia",
     type: "website",
   },
-  twitter: { card: "summary", title: "Heraldia", description },
+  twitter: { card: "summary_large_image", title: "Heraldia", description },
 };
 
 export default function RootLayout({
