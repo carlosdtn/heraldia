@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Archivo, EB_Garamond, IBM_Plex_Mono } from "next/font/google";
 
@@ -50,6 +51,7 @@ export default async function RootLayout({
         className={`${archivo.variable} ${garamond.variable} ${mono.variable}`}
       >
         <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
+        <Analytics />
       </body>
     </html>
   );
