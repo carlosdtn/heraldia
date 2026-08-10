@@ -9,6 +9,7 @@ import {
   RateLimitUnavailableError,
 } from "@/lib/security/rate-limit";
 import { readJsonBody } from "@/lib/security/request-body";
+import { saveEmblem } from "@/lib/storage/emblem-store";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -25,13 +26,22 @@ export async function POST(request: Request) {
       input.style,
       input.variationInstruction,
     );
+    const model = getEnv().OPENAI_IMAGE_MODEL;
+    const id = await saveEmblem({
+      surname: input.visualBrief.surname,
+      style: input.style,
+      visualBrief: input.visualBrief,
+      model,
+      imageBase64,
+    });
     return NextResponse.json(
       {
         surname: input.visualBrief.surname,
         imageBase64,
         mimeType: "image/png",
-        model: getEnv().OPENAI_IMAGE_MODEL,
+        model,
         visualBrief: input.visualBrief,
+        id,
       },
       {
         headers: {

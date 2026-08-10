@@ -51,6 +51,32 @@ export type Database = {
         };
         Relationships: [];
       };
+      heraldia_emblems: {
+        Row: {
+          id: string;
+          surname: string;
+          style: string;
+          visual_brief: unknown;
+          model: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          surname: string;
+          style: string;
+          visual_brief: unknown;
+          model: string;
+          created_at?: string;
+        };
+        Update: {
+          surname?: string;
+          style?: string;
+          visual_brief?: unknown;
+          model?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       heraldia_visual_brief_cache: {
         Row: {
           normalized_surname: string;

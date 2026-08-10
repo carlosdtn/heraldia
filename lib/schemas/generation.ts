@@ -52,6 +52,10 @@ export const generatedEmblemSchema = z.object({
   // draft saved under an older image model still parses after a model switch.
   model: z.string().min(1),
   visualBrief: visualBriefSchema,
+  // Null when persistence is disabled/unavailable or the save failed — the
+  // emblem itself is never blocked on this. Defaulted so drafts saved before
+  // this field existed still parse.
+  id: z.uuid().nullable().default(null),
 });
 
 export const localDraftSchema = z.object({
