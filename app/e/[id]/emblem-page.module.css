@@ -62,18 +62,23 @@
     0 24px 50px -34px rgba(23, 21, 18, 0.75);
 }
 
-.inspectBackdrop {
+.inspectPanorama {
   position: absolute;
   z-index: -2;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
   object-fit: cover;
-  filter: blur(42px) brightness(0.42) saturate(0.68);
-  transform: scale(1.13);
-  opacity: 0.86;
+  filter: blur(18px) brightness(0.68) saturate(0.78);
+  transform: scale(1.08);
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 600ms ease;
   user-select: none;
+}
+
+.inspectPanoramaReady {
+  opacity: 0.98;
 }
 
 .inspectVeil {
@@ -85,7 +90,7 @@
       circle at 50% 42%,
       rgba(255, 249, 232, 0.19),
       transparent 43%
-    ), linear-gradient(150deg, rgba(20, 27, 23, 0.12), rgba(12, 14, 13, 0.58));
+    ), linear-gradient(150deg, rgba(20, 27, 23, 0.08), rgba(12, 14, 13, 0.44));
   pointer-events: none;
 }
 
@@ -425,8 +430,16 @@
 @media (prefers-reduced-motion: reduce) {
   .inspectCanvas,
   .inspectFallback,
+  .inspectPanorama,
   .inspectIconButton,
   .inspectAutoButton {
     transition: none;
+  }
+}
+
+@media (min-width: 800px) {
+  .inspectFrame {
+    max-width: 680px;
+    aspect-ratio: 4 / 3;
   }
 }

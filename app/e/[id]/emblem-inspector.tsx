@@ -11,6 +11,7 @@ import {
   frontOrbitAt,
 } from "./emblem-motion";
 import styles from "./emblem-page.module.css";
+import { panoramaSceneFromEntropy } from "./emblem-scenes";
 import { extractEmblemSilhouette } from "./emblem-silhouette";
 
 const TEXTURE_SIZE = 1024;
@@ -469,11 +470,20 @@ export function EmblemInspector({
   const controlsRef = useRef<SceneControls | null>(null);
   const autoRotateRef = useRef(true);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [panoramaReady, setPanoramaReady] = useState(false);
+  const [panoramaUrl, setPanoramaUrl] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     autoRotateRef.current = autoRotate;
   }, [autoRotate]);
+
+  useEffect(() => {
+    const entropy = new Uint32Array(1);
+    crypto.getRandomValues(entropy);
+    setPanoramaReady(false);
+    setPanoramaUrl(panoramaSceneFromEntropy(entropy[0]));
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -746,13 +756,16 @@ export function EmblemInspector({
 
   return (
     <div className={styles.inspectFrame} ref={frameRef}>
-      {/* biome-ignore lint/performance/noImgElement: the same private API image powers the dynamic scene background */}
-      <img
-        aria-hidden="true"
-        className={styles.inspectBackdrop}
-        src={imageUrl}
-        alt=""
-      />
+      {panoramaUrl ? (
+        // biome-ignore lint/performance/noImgElement: only one randomly selected local panorama should load per visit
+        <img
+          aria-hidden="true"
+          className={`${styles.inspectPanorama} ${panoramaReady ? styles.inspectPanoramaReady : ""}`}
+          onLoad={() => setPanoramaReady(true)}
+          src={panoramaUrl}
+          alt=""
+        />
+      ) : null}
       <span className={styles.inspectVeil} aria-hidden="true" />
       {/* biome-ignore lint/performance/noImgElement: immediate accessible fallback while the optional WebGL viewer loads */}
       <img
