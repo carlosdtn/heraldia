@@ -13,6 +13,7 @@ import { getEmblem } from "@/lib/storage/emblem-store";
 import { emblemIdFromParam, emblemSharePath } from "@/lib/storage/emblem-url";
 
 import { CopyLinkButton } from "./copy-link-button";
+import { EmblemInspector } from "./emblem-inspector";
 import styles from "./emblem-page.module.css";
 import { OriginMap } from "./origin-map";
 
@@ -100,13 +101,16 @@ export default async function EmblemPage({ params }: Props) {
 
         <div className={styles.card}>
           <figure className={styles.figure}>
-            {/* biome-ignore lint/performance/noImgElement: fixed-size server-rendered PNG, no responsive variants needed */}
-            <img
-              className={styles.emblemImage}
-              src={`/api/emblem/${emblem.id}`}
-              alt={`${t("result.originalEmblem")} — ${emblem.surname}`}
-              width={1024}
-              height={1024}
+            <EmblemInspector
+              backLabel={t("result.originalEmblem")}
+              fallbackEdgeColor={brief.colors[0]?.hex ?? "#6e2634"}
+              imageAlt={`${t("result.originalEmblem")} — ${emblem.surname}`}
+              imageUrl={`/api/emblem/${emblem.id}`}
+              interactionLabel={t("emblem.inspectLabel", {
+                surname: emblem.surname,
+              })}
+              interactionHint={t("emblem.inspectHint")}
+              surname={emblem.surname}
             />
             <figcaption className={styles.caption}>
               {t("result.originalEmblem")} ·{" "}
