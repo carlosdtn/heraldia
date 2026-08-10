@@ -28,6 +28,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      heraldia_research_cache: {
+        Row: {
+          normalized_surname: string;
+          research: unknown;
+          research_model: string;
+          created_at: string;
+          expires_at: string;
+        };
+        Insert: {
+          normalized_surname: string;
+          research: unknown;
+          research_model: string;
+          created_at?: string;
+          expires_at: string;
+        };
+        Update: {
+          research?: unknown;
+          research_model?: string;
+          created_at?: string;
+          expires_at?: string;
+        };
+        Relationships: [];
+      };
+      heraldia_visual_brief_cache: {
+        Row: {
+          normalized_surname: string;
+          style: string;
+          visual_brief: unknown;
+          research_model: string;
+          created_at: string;
+          expires_at: string;
+        };
+        Insert: {
+          normalized_surname: string;
+          style: string;
+          visual_brief: unknown;
+          research_model: string;
+          created_at?: string;
+          expires_at: string;
+        };
+        Update: {
+          visual_brief?: unknown;
+          research_model?: string;
+          created_at?: string;
+          expires_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -54,6 +102,41 @@ export type Database = {
           p_client_key: string;
           p_limit_kind: string;
           p_window_date: string;
+        };
+        Returns: undefined;
+      };
+      read_heraldia_research_cache: {
+        Args: { p_normalized_surname: string };
+        Returns: Array<{
+          research: unknown;
+          research_model: string;
+          created_at: string;
+        }>;
+      };
+      write_heraldia_research_cache: {
+        Args: {
+          p_normalized_surname: string;
+          p_research: unknown;
+          p_research_model: string;
+          p_ttl_days: number;
+        };
+        Returns: undefined;
+      };
+      read_heraldia_visual_brief_cache: {
+        Args: { p_normalized_surname: string; p_style: string };
+        Returns: Array<{
+          visual_brief: unknown;
+          research_model: string;
+          created_at: string;
+        }>;
+      };
+      write_heraldia_visual_brief_cache: {
+        Args: {
+          p_normalized_surname: string;
+          p_style: string;
+          p_visual_brief: unknown;
+          p_research_model: string;
+          p_ttl_days: number;
         };
         Returns: undefined;
       };
