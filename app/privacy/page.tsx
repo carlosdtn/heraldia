@@ -53,6 +53,12 @@ const copy = {
         ],
       },
       {
+        title: "Anonymous usage analytics",
+        paragraphs: [
+          "Heraldia uses Vercel Web Analytics to understand aggregate page views, referrers, countries, devices and browsers. Vercel reports anonymized usage metrics and does not use cookies to identify visitors for this service.",
+        ],
+      },
+      {
         title: "Security and access",
         paragraphs: [
           "Supabase tables use row-level security and deny direct browser access. Elevated database and OpenAI keys remain on the server. Emblem files are stored in a private bucket and are served only through Heraldia after the shareability check succeeds.",
@@ -105,6 +111,12 @@ const copy = {
         paragraphs: [
           "La dirección IP se transforma con un HMAC con clave antes de almacenarse. Heraldia guarda únicamente el identificador resultante y contadores de solicitudes. La IP original no se almacena en la tabla de límites, y las filas de más de siete días se eliminan durante las verificaciones normales.",
           "El propietario del sitio puede autorizar temporalmente un navegador de confianza para hacer pruebas en producción mediante un secreto disponible solo en el servidor. El navegador recibe una cookie firmada, segura y HTTP-only que caduca después de 12 horas; el secreto no se almacena en el navegador. Este acceso solo modifica cuotas y tiempos de espera, y no expone datos de visitantes.",
+        ],
+      },
+      {
+        title: "Analíticas de uso anónimas",
+        paragraphs: [
+          "Heraldia utiliza Vercel Web Analytics para conocer de forma agregada las vistas de páginas, referencias, países, dispositivos y navegadores. Vercel presenta métricas de uso anonimizadas y no utiliza cookies para identificar visitantes en este servicio.",
         ],
       },
       {

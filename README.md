@@ -8,6 +8,10 @@
   Research the probable context of a surname and turn the evidence into an original artistic emblem.
 </p>
 
+<p align="center">
+  <a href="https://heraldia.carlostarmeno.com"><strong>Explore Heraldia →</strong></a>
+</p>
+
 ![Heraldia home screen](./docs/heraldia-home.png)
 
 ## Purpose
@@ -16,9 +20,27 @@ Heraldia helps people explore the probable historical, linguistic, and geographi
 
 Heraldia does not prove ancestry, nobility, membership in a historical lineage, ownership of a coat of arms, or heraldic rights.
 
+## Experience
+
+- Evidence-first surname research with visible confidence and sources
+- Probable historical locations, country flags, and an interactive origin map
+- Original AI-generated emblems kept private until the visitor chooses to share
+- Interactive 3D inspection with a front-facing orbit, drag, rotation, and zoom
+- Permanent public surname pages and explicit, unguessable emblem links
+- Spanish and English interface with generated content preserved in its original language
+
+<p align="center">
+  <img src="./docs/heraldia-share.png" width="49%" alt="Interactive 3D shared emblem page" />
+  <img src="./docs/heraldia-research.png" width="49%" alt="Canonical surname research page" />
+</p>
+
+<p align="center">
+  <sub>Interactive shared emblem · Permanent surname archive</sub>
+</p>
+
 ## How it works
 
-1. Enter one surname and, optionally, family geographic context or an approximate period.
+1. Enter one surname. Family geographic context and an approximate period can be added only when known; the entire section is optional.
 2. Heraldia searches public sources and separates documented evidence from inference.
 3. The application presents probable origin, etymology, earliest references, modern distribution, confidence levels, sources, and an interactive origin map.
 4. A server-owned visual brief turns the supported findings into an original artistic emblem.
@@ -38,9 +60,11 @@ Modern distribution, etymological origin, historical place, earliest documented 
 - Official OpenAI SDK with `gpt-image-1`
 - Zod validation
 - React Leaflet with OpenStreetMap and CARTO tiles
+- Three.js for the interactive emblem inspector
 - Supabase Postgres and Storage for rate limits, shared research, canonical
   image reuse, and explicitly published emblem links
 - Browser `localStorage` for draft metadata and IndexedDB for local PNG blobs
+- Privacy-friendly Vercel Web Analytics for anonymous page-view metrics
 
 ## Deployment
 
@@ -136,6 +160,8 @@ Tester access removes daily quotas and cooldowns only. `MAX_CONCURRENT_IMAGE_REQ
   newer than 24 hours and deletes only when run with `--apply`.
 - Supabase also stores HMAC-anonymized rate-limit identifiers and counters, not
   raw IP addresses.
+- Vercel Web Analytics records anonymized page-view metrics without cookies or
+  visitor profiles.
 - Drafts remain in the visitor's browser and can be cleared from the interface.
 - The full public policy is available at `/privacy`.
 
