@@ -91,6 +91,17 @@ function dailyLimit(kind: LimitKind) {
     : env.MAX_RESEARCH_REQUESTS_PER_DAY;
 }
 
+function cooldownSeconds(kind: LimitKind) {
+  const env = getEnv();
+  return kind === "image"
+    ? env.IMAGE_REQUEST_COOLDOWN_SECONDS
+    : env.RESEARCH_REQUEST_COOLDOWN_SECONDS;
+}
+
+function maxConcurrent(kind: LimitKind) {
+  return kind === "image" ? getEnv().MAX_CONCURRENT_IMAGE_REQUESTS : 1;
+}
+
 function acquireMemoryRateLimit(
   request: Request,
   kind: LimitKind,
@@ -124,18 +135,16 @@ function acquireMemoryRateLimit(
     );
   }
 
-  if (kind === "image") {
-    if (bucket.active >= env.MAX_CONCURRENT_IMAGE_REQUESTS) {
-      throw new RateLimitError("CONCURRENT_LIMIT", 10);
-    }
-    const cooldownMs = env.IMAGE_REQUEST_COOLDOWN_SECONDS * 1000;
-    const elapsed = now - bucket.lastStartedAt;
-    if (bucket.active === 0 && elapsed < cooldownMs) {
-      throw new RateLimitError(
-        "COOLDOWN",
-        Math.ceil((cooldownMs - elapsed) / 1000),
-      );
-    }
+  if (bucket.active >= maxConcurrent(kind)) {
+    throw new RateLimitError("CONCURRENT_LIMIT", 10);
+  }
+  const cooldownMs = cooldownSeconds(kind) * 1000;
+  const elapsed = now - bucket.lastStartedAt;
+  if (bucket.active === 0 && bucket.lastStartedAt > 0 && elapsed < cooldownMs) {
+    throw new RateLimitError(
+      "COOLDOWN",
+      Math.ceil((cooldownMs - elapsed) / 1000),
+    );
   }
 
   bucket.count += 1;
@@ -175,10 +184,8 @@ async function acquireSupabaseRateLimit(
       p_client_key: clientKey,
       p_limit_kind: kind,
       p_daily_limit: limit,
-      p_cooldown_seconds:
-        kind === "image" ? env.IMAGE_REQUEST_COOLDOWN_SECONDS : 0,
-      p_max_concurrent:
-        kind === "image" ? env.MAX_CONCURRENT_IMAGE_REQUESTS : 1,
+      p_cooldown_seconds: cooldownSeconds(kind),
+      p_max_concurrent: maxConcurrent(kind),
       p_lease_timeout_seconds: env.RATE_LIMIT_LEASE_TIMEOUT_SECONDS,
     });
   } catch (error) {

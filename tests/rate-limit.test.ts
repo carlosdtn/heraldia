@@ -16,6 +16,7 @@ beforeEach(() => {
   process.env.MAX_RESEARCH_REQUESTS_PER_DAY = "2";
   process.env.MAX_IMAGE_REQUESTS_PER_DAY = "4";
   process.env.IMAGE_REQUEST_COOLDOWN_SECONDS = "20";
+  process.env.RESEARCH_REQUEST_COOLDOWN_SECONDS = "0";
   process.env.MAX_CONCURRENT_IMAGE_REQUESTS = "2";
   resetRateLimitsForTests();
 });
@@ -50,6 +51,33 @@ describe("rate limits", () => {
     await second.release();
 
     await expect(acquireRateLimit(request, "image")).rejects.toMatchObject({
+      code: "COOLDOWN",
+    });
+  });
+
+  test("a single concurrent slot makes the cooldown unbypassable", async () => {
+    process.env.MAX_CONCURRENT_IMAGE_REQUESTS = "1";
+    process.env.IMAGE_REQUEST_COOLDOWN_SECONDS = "300";
+
+    const first = await acquireRateLimit(request, "image");
+    await first.release();
+
+    const denied = await acquireRateLimit(request, "image").catch(
+      (error: unknown) => error,
+    );
+    expect(denied).toMatchObject({ code: "COOLDOWN" });
+    expect((denied as { retryAfterSeconds: number }).retryAfterSeconds).toBe(
+      300,
+    );
+  });
+
+  test("applies the cooldown to research as well", async () => {
+    process.env.RESEARCH_REQUEST_COOLDOWN_SECONDS = "60";
+
+    const first = await acquireRateLimit(request, "research");
+    await first.release();
+
+    await expect(acquireRateLimit(request, "research")).rejects.toMatchObject({
       code: "COOLDOWN",
     });
   });
