@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
 import { z } from "zod";
 
 import type { HeraldiaStyle } from "@/lib/schemas/input";
@@ -75,8 +76,7 @@ export async function saveEmblem(input: {
   }
 }
 
-export async function getEmblem(id: string): Promise<EmblemRecord | null> {
-  if (!z.uuid().safeParse(id).success) return null;
+async function fetchEmblemRow(id: string): Promise<EmblemRecord | null> {
   try {
     const { data, error } = await createSupabaseAdmin()
       .from("heraldia_emblems")
@@ -92,6 +92,24 @@ export async function getEmblem(id: string): Promise<EmblemRecord | null> {
   }
 }
 
+// The row is immutable once created (no update grant on the table, see the
+// migration), so it can be cached indefinitely per id with no staleness to
+// worry about -- `/e/[id]`, its metadata, and its OG image all call this. Only
+// a redeploy ever clears it.
+const cachedEmblemRow = unstable_cache(fetchEmblemRow, ["emblem-row"], {
+  revalidate: false,
+});
+
+export async function getEmblem(id: string): Promise<EmblemRecord | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  return cachedEmblemRow(id);
+}
+
+// Deliberately NOT wrapped in unstable_cache like the row above: a PNG can run
+// a few MB as base64, and Next's Data Cache has a documented per-entry size
+// ceiling on some deployment targets that a large emblem could exceed. The
+// immutable Cache-Control header on /api/emblem/[id] already caches this at
+// the CDN/browser instead, which is the right layer for a binary this size.
 export async function getEmblemImageBytes(
   id: string,
 ): Promise<Uint8Array | null> {
