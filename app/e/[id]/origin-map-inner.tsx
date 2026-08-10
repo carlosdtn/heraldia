@@ -5,6 +5,7 @@ import { CountryFlag } from "@/components/ui/country-flag";
 import {
   MapBounds,
   MapControls,
+  MapInteractionHint,
   MapMarker,
   ShadcnMap,
 } from "@/components/ui/map";
@@ -37,7 +38,7 @@ export function OriginMapInner({ region }: { region: GeographicPlace }) {
       <ShadcnMap center={position} zoom={6}>
         <MapBounds points={[position]} />
         <MapControls />
-        <MapMarker position={position} active>
+        <MapMarker position={position} active label={placeLabel(region)}>
           <strong>
             <CountryFlag
               countryCode={region.countryCode}
@@ -49,6 +50,7 @@ export function OriginMapInner({ region }: { region: GeographicPlace }) {
           </strong>
         </MapMarker>
       </ShadcnMap>
+      <MapInteractionHint />
     </div>
   );
 }

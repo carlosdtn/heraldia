@@ -40,7 +40,7 @@
 }
 .headerTagline {
   padding-bottom: 20px;
-  color: #7c7466;
+  color: #625c51;
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -178,7 +178,7 @@
   padding: 3px 7px;
   background: #e7dfcb;
   border-radius: 999px;
-  color: #6f685b;
+  color: #5b554a;
   font:
     10px var(--font-archivo),
     sans-serif;
@@ -197,7 +197,7 @@
 }
 .contextFields > p {
   margin: 0 0 16px;
-  color: #7c7466;
+  color: #625c51;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -270,7 +270,7 @@
   background: none;
   border: 0;
   border-bottom: 1px solid #c9bfa6;
-  color: #7c7466;
+  color: #625c51;
   cursor: pointer;
   font:
     13.5px var(--font-archivo),
@@ -282,7 +282,7 @@
 }
 .privacyLine {
   margin: 20px 0 0;
-  color: #7c7466;
+  color: #625c51;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -377,7 +377,7 @@
     serif;
 }
 .resultsTitleMeta {
-  color: #7c7466;
+  color: #625c51;
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -394,7 +394,7 @@
   background: #e7dfcb;
   border: 1px solid #dfd6c2;
   border-radius: 4px;
-  color: #7c7466;
+  color: #625c51;
   font:
     18px var(--font-garamond),
     serif;
@@ -422,7 +422,7 @@
 .originMapHeading p {
   max-width: 580px;
   margin: 7px 0 0;
-  color: #7c7466;
+  color: #625c51;
   font-size: 12.5px;
   line-height: 1.55;
 }
@@ -496,7 +496,7 @@
     serif;
 }
 .mapPopup small {
-  color: #7c7466;
+  color: #625c51;
   font-size: 10.5px;
   text-transform: capitalize;
 }
@@ -673,7 +673,7 @@
   justify-items: center;
   gap: 24px;
   max-width: 220px;
-  color: #7c7466;
+  color: #625c51;
   text-align: center;
   font-size: 13px;
 }
@@ -728,7 +728,7 @@
   width: 220px;
   height: 18px;
   margin-top: -14px;
-  color: #7c7466;
+  color: #625c51;
   font:
     10px var(--font-mono),
     monospace;
@@ -839,12 +839,12 @@
 .muted {
   display: block;
   margin-top: 8px;
-  color: #7c7466;
+  color: #625c51;
   font-size: 11.5px;
   line-height: 1.5;
 }
 .eyebrow {
-  color: #7c7466;
+  color: #625c51;
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -906,7 +906,7 @@
   line-height: 1.5;
 }
 .symbolCard small {
-  color: #9c9382;
+  color: #625c51;
   font-size: 10px;
   text-transform: capitalize;
 }
@@ -976,7 +976,7 @@
 }
 .notesList li > span {
   padding-top: 3px;
-  color: #a98c4b;
+  color: #73551b;
   font:
     11px var(--font-mono),
     monospace;
@@ -1037,7 +1037,7 @@
 .disclaimer {
   max-width: 680px;
   margin: 48px auto 0;
-  color: #7c7466;
+  color: #625c51;
   font-size: 13px;
   line-height: 1.7;
   text-align: center;

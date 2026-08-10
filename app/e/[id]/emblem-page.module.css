@@ -250,7 +250,7 @@
 .caption {
   width: 100%;
   max-width: 520px;
-  color: #7c7466;
+  color: #625c51;
   font-size: 11px;
   letter-spacing: 0.14em;
   text-align: center;
@@ -505,7 +505,7 @@
 }
 
 .researchClaimHeading span {
-  color: #7c7466;
+  color: #625c51;
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -520,7 +520,7 @@
 
 .researchClaim > small,
 .researchReference small {
-  color: #7c7466;
+  color: #625c51;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -616,7 +616,7 @@
   background: #e7dfcb;
   border: 1px solid #dfd6c2;
   border-radius: 4px;
-  color: #7c7466;
+  color: #625c51;
   font:
     16px var(--font-garamond),
     serif;
@@ -626,7 +626,7 @@
   margin-top: 32px;
   padding-top: 20px;
   border-top: 1px solid #dfd6c2;
-  color: #7c7466;
+  color: #625c51;
   font-size: 12px;
   line-height: 1.6;
   text-align: center;

@@ -1,15 +1,12 @@
 "use client";
 
 import type { LatLngBoundsExpression, LatLngExpression } from "leaflet";
-import { Maximize2, Minus, Plus } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import {
-  CircleMarker,
-  MapContainer,
-  Popup,
-  TileLayer,
-  useMap,
-} from "react-leaflet";
+import { divIcon } from "leaflet";
+import { MapPin, Maximize2, Minus, Plus } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+
+import { useI18n } from "@/components/i18n/language-provider";
 
 import styles from "./map.module.css";
 
@@ -48,26 +45,38 @@ export function MapMarker({
   position,
   children,
   active = false,
+  label,
 }: {
   position: LatLngExpression;
   children: ReactNode;
   active?: boolean;
+  label: string;
 }) {
+  const icon = useMemo(
+    () =>
+      divIcon({
+        className: styles.markerIcon,
+        html: `<span class="${styles.markerSeal} ${active ? styles.markerSealActive : ""}" aria-hidden="true"><span>H</span></span>`,
+        iconSize: [44, 52],
+        iconAnchor: [22, 48],
+        popupAnchor: [0, -43],
+      }),
+    [active],
+  );
   return (
-    <CircleMarker
-      center={position}
-      radius={active ? 11 : 8}
-      pathOptions={{
-        color: active ? "#6E2634" : "#2E4636",
-        fillColor: active ? "#A98C4B" : "#6E2634",
-        fillOpacity: 0.92,
-        opacity: 1,
-        weight: 3,
-        className: styles.marker,
-      }}
-    >
-      <Popup>{children}</Popup>
-    </CircleMarker>
+    <Marker position={position} icon={icon} title={label} alt={label}>
+      <Popup className={styles.popup}>{children}</Popup>
+    </Marker>
+  );
+}
+
+export function MapInteractionHint() {
+  const { t } = useI18n();
+  return (
+    <p className={styles.hint}>
+      <MapPin aria-hidden="true" size={16} />
+      {t("map.hint")}
+    </p>
   );
 }
 
@@ -101,19 +110,28 @@ export function MapFocus({ point }: { point?: LatLngExpression }) {
 }
 
 export function MapControls() {
+  const { t } = useI18n();
   const map = useMap();
   const [fullscreen, setFullscreen] = useState(false);
   return (
     <div className={styles.controls}>
-      <button type="button" aria-label="Zoom in" onClick={() => map.zoomIn()}>
+      <button
+        type="button"
+        aria-label={t("map.zoomIn")}
+        onClick={() => map.zoomIn()}
+      >
         <Plus aria-hidden="true" size={16} />
       </button>
-      <button type="button" aria-label="Zoom out" onClick={() => map.zoomOut()}>
+      <button
+        type="button"
+        aria-label={t("map.zoomOut")}
+        onClick={() => map.zoomOut()}
+      >
         <Minus aria-hidden="true" size={16} />
       </button>
       <button
         type="button"
-        aria-label={fullscreen ? "Exit fullscreen map" : "Open fullscreen map"}
+        aria-label={fullscreen ? t("map.exitFullscreen") : t("map.fullscreen")}
         onClick={() => {
           const container = map.getContainer();
           if (document.fullscreenElement) {

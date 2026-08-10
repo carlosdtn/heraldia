@@ -48,7 +48,7 @@ const en = {
   "form.working": "Working…",
   "form.researchAgain": "Research again",
   "form.discover": "Discover my surname",
-  "form.tryExample": "Try Castañeda",
+  "form.tryExample": "Try {surname}",
   "form.invalidSurname":
     "Enter a valid surname using letters, spaces, hyphens, or apostrophes.",
   "form.privacy":
@@ -137,10 +137,15 @@ const en = {
   "result.sources": "Sources consulted",
   "map.aria": "Probable surname origins map",
   "map.context": "Geographic context",
+  "map.hint": "Select the seal to view the place and its historical context.",
+  "map.zoomIn": "Zoom in",
+  "map.zoomOut": "Zoom out",
+  "map.fullscreen": "Open fullscreen map",
+  "map.exitFullscreen": "Exit fullscreen map",
   "map.title": "Probable surname origins",
   "map.disclaimer":
     "Approximate map positions based on the researched places, not proof of ancestry.",
-  "map.approximate": "{confidence} confidence · approximate position",
+  "map.approximate": "{confidence} · approximate position",
   "error.researchFailed": "Research failed.",
   "error.imageFailed": "Image generation failed.",
   "error.requestFailed": "The request could not be completed.",
@@ -240,7 +245,7 @@ const es: Record<MessageKey, string> = {
   "form.working": "Procesando…",
   "form.researchAgain": "Investigar otra vez",
   "form.discover": "Descubrir mi apellido",
-  "form.tryExample": "Probar Castañeda",
+  "form.tryExample": "Probar {surname}",
   "form.invalidSurname":
     "Ingresa un apellido válido usando letras, espacios, guiones o apóstrofes.",
   "form.privacy":
@@ -328,10 +333,16 @@ const es: Record<MessageKey, string> = {
   "result.sources": "Fuentes consultadas",
   "map.aria": "Mapa de orígenes probables del apellido",
   "map.context": "Contexto geográfico",
+  "map.hint":
+    "Selecciona el sello para conocer el lugar y su contexto histórico.",
+  "map.zoomIn": "Acercar mapa",
+  "map.zoomOut": "Alejar mapa",
+  "map.fullscreen": "Abrir mapa en pantalla completa",
+  "map.exitFullscreen": "Salir de pantalla completa",
   "map.title": "Orígenes probables del apellido",
   "map.disclaimer":
     "Posiciones aproximadas basadas en los lugares investigados; no demuestran ascendencia.",
-  "map.approximate": "confianza {confidence} · posición aproximada",
+  "map.approximate": "{confidence} · posición aproximada",
   "error.researchFailed": "La investigación falló.",
   "error.imageFailed": "La generación de imagen falló.",
   "error.requestFailed": "No se pudo completar la solicitud.",

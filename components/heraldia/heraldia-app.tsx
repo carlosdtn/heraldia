@@ -80,6 +80,20 @@ const EMPTY_FORM: FormState = {
   style: "traditional-heraldic",
 };
 
+const EXAMPLE_SURNAMES = {
+  en: ["Smith", "O'Connor", "Bennett", "Cooper", "Taylor"],
+  es: ["Quispe", "Salazar", "Castañeda", "García", "Navarro"],
+} as const;
+
+function firstExampleSurname(locale: "en" | "es"): string {
+  return EXAMPLE_SURNAMES[locale][0];
+}
+
+function randomExampleSurname(locale: "en" | "es"): string {
+  const options = EXAMPLE_SURNAMES[locale];
+  return options[Math.floor(Math.random() * options.length)];
+}
+
 const STYLE_MESSAGE_KEYS: Record<HeraldiaStyle, MessageKey> = {
   "traditional-heraldic": "style.traditional-heraldic",
   "iberian-medieval": "style.iberian-medieval",
@@ -109,6 +123,9 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
     t("loading.brief"),
   ];
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [exampleSurname, setExampleSurname] = useState(() =>
+    firstExampleSurname(locale),
+  );
   const [familyContextOpen, setFamilyContextOpen] = useState(false);
   const [results, setResults] = useState<ResearchItem[]>([]);
   const [emblems, setEmblems] = useState<Record<string, EmblemState>>({});
@@ -129,6 +146,10 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
   const progressRef = useRef<HTMLElement | null>(null);
   const shouldScrollToProgressRef = useRef(false);
   const closeSharePrompt = useCallback(() => setSharePrompt(null), []);
+
+  useEffect(() => {
+    setExampleSurname(randomExampleSurname(locale));
+  }, [locale]);
 
   function rememberRequestFocus() {
     rateLimitFocusRef.current =
@@ -465,7 +486,7 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
                 onChange={(event) =>
                   setForm({ ...form, surname: event.target.value })
                 }
-                placeholder="Castañeda"
+                placeholder={exampleSurname}
                 maxLength={60}
               />
             </label>
@@ -587,11 +608,11 @@ export function HeraldiaApp({ testerAccessActive = false }: Props) {
               onClick={() =>
                 setForm({
                   ...EMPTY_FORM,
-                  surname: "Castañeda",
+                  surname: exampleSurname,
                 })
               }
             >
-              {t("form.tryExample")}
+              {t("form.tryExample", { surname: exampleSurname })}
             </button>
             {error ? <span className={styles.formError}>{error}</span> : null}
           </div>

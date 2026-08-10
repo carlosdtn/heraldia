@@ -100,13 +100,13 @@
 }
 
 .claim small {
-  color: #7c7466;
+  color: #625c51;
   line-height: 1.5;
 }
 
 .confidence {
   white-space: nowrap;
-  color: #7c7466;
+  color: #625c51;
   font-size: 10px;
 }
 
@@ -193,7 +193,7 @@
   margin: 40px auto 0;
   padding-top: 20px;
   border-top: 1px solid #dfd6c2;
-  color: #7c7466;
+  color: #625c51;
   font-size: 12px;
   line-height: 1.7;
   text-align: center;

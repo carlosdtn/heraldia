@@ -7,7 +7,7 @@
   margin-top: 96px;
   padding: 24px 0 max(8px, env(safe-area-inset-bottom));
   border-top: 1px solid #dfd6c2;
-  color: #8a8274;
+  color: #625c51;
   font-size: 11px;
   letter-spacing: 0.06em;
 }
@@ -43,7 +43,7 @@
 }
 
 .footerSeparator {
-  color: #b4aa96;
+  color: #6b6455;
 }
 
 @media (max-width: 520px) {

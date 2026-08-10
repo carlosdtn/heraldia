@@ -47,13 +47,52 @@
   color: #f6f2e9;
 }
 
-.marker {
-  filter: drop-shadow(0 3px 6px rgba(34, 32, 28, 0.24));
-  transform-box: fill-box;
-  transform-origin: center;
+.markerIcon {
+  display: grid;
+  background: transparent;
+  border: 0;
+  place-items: start center;
+}
+
+.markerSeal {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  background: #6e2634;
+  border: 3px solid #f6f2e9;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #2e4636,
+    0 8px 16px -8px rgba(34, 32, 28, 0.8);
+  color: #f6f2e9;
+  font:
+    600 15px var(--font-garamond),
+    serif;
+  place-items: center;
+  transform-origin: 50% 100%;
   animation:
     map-marker-arrive 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
-    map-marker-pulse 2.6s ease-in-out 900ms infinite;
+    map-marker-pulse 1.4s ease-in-out 850ms 2;
+}
+
+.markerSeal::after {
+  position: absolute;
+  z-index: -1;
+  bottom: -8px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  background: #2e4636;
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.markerSealActive {
+  background: #2e4636;
+  box-shadow:
+    0 0 0 2px #a98c4b,
+    0 9px 18px -8px rgba(34, 32, 28, 0.88);
 }
 
 .popup :global(.leaflet-popup-content-wrapper) {
@@ -87,15 +126,32 @@
 @keyframes map-marker-pulse {
   0%,
   100% {
-    filter: drop-shadow(0 0 0 rgba(110, 38, 52, 0));
+    transform: scale(1);
   }
   50% {
-    filter: drop-shadow(0 0 7px rgba(110, 38, 52, 0.55));
+    transform: scale(1.12);
   }
 }
 
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 10px 0 0;
+  color: #5b554a;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.hint svg {
+  flex: 0 0 auto;
+  color: #6e2634;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .marker {
+  .markerSeal {
     animation: none;
   }
 }

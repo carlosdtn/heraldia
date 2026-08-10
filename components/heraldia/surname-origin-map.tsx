@@ -8,6 +8,7 @@ import {
   MapBounds,
   MapControls,
   MapFocus,
+  MapInteractionHint,
   MapMarker,
   ShadcnMap,
 } from "@/components/ui/map";
@@ -105,6 +106,7 @@ export function SurnameOriginMap({ items }: { items: FulfilledResearch[] }) {
               key={point.surname}
               position={point.position}
               active={active?.surname === point.surname}
+              label={point.surname}
             >
               <div className={styles.mapPopup}>
                 <span className={styles.mapPopupSurname}>{point.surname}</span>
@@ -134,6 +136,7 @@ export function SurnameOriginMap({ items }: { items: FulfilledResearch[] }) {
             </MapMarker>
           ))}
         </ShadcnMap>
+        <MapInteractionHint />
       </div>
       <div className={styles.mapLegend}>
         {points.map((point) => (
