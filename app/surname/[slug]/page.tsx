@@ -4,15 +4,18 @@ import { notFound } from "next/navigation";
 
 import { OriginMap } from "@/app/e/[id]/origin-map";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
-import type { MessageKey } from "@/lib/i18n/messages";
+import { isLocale, type Locale, type MessageKey } from "@/lib/i18n/messages";
 import { getServerTranslator } from "@/lib/i18n/server";
-import { withLocale } from "@/lib/i18n/url";
+import { withContentLocale, withLocale } from "@/lib/i18n/url";
 import { getSurnamePage } from "@/lib/research/surname-pages";
 import type { Confidence, GeographicPlace } from "@/lib/schemas/research";
 
 import styles from "./surname-page.module.css";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ content?: string | string[] }>;
+};
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://heraldia.carlostarmeno.com";
@@ -39,25 +42,40 @@ function placeLabel(
     .join(", ");
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+function contentLocale(value: string | string[] | undefined, fallback: Locale) {
+  return typeof value === "string" && isLocale(value) ? value : fallback;
+}
+
+function localizedContentUrl(path: string, locale: Locale) {
+  return withContentLocale(withLocale(path, locale), locale);
+}
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
   const { locale, t } = await getServerTranslator();
   const { slug } = await params;
-  const page = await getSurnamePage(slug, locale);
+  const requestedContentLocale = contentLocale(
+    (await searchParams).content,
+    locale,
+  );
+  const page = await getSurnamePage(slug, requestedContentLocale);
   if (!page) return { title: t("surname.notFoundTitle") };
   const title = t("surname.metaTitle", { surname: page.displaySurname });
   const description =
     page.research?.researchSummary ??
     t("surname.metaDescription", { surname: page.displaySurname });
   const path = `/surname/${page.slug}`;
-  const url = `${siteUrl}${withLocale(path, locale)}`;
+  const url = `${siteUrl}${localizedContentUrl(path, requestedContentLocale)}`;
   return {
     title,
     description,
     alternates: {
       canonical: url,
       languages: {
-        en: `${siteUrl}${withLocale(path, "en")}`,
-        es: `${siteUrl}${withLocale(path, "es")}`,
+        en: `${siteUrl}${localizedContentUrl(path, "en")}`,
+        es: `${siteUrl}${localizedContentUrl(path, "es")}`,
       },
     },
     robots: page.research
@@ -95,10 +113,14 @@ function Claim({
   );
 }
 
-export default async function SurnamePage({ params }: Props) {
+export default async function SurnamePage({ params, searchParams }: Props) {
   const { locale, t } = await getServerTranslator();
   const { slug } = await params;
-  const page = await getSurnamePage(slug, locale);
+  const requestedContentLocale = contentLocale(
+    (await searchParams).content,
+    locale,
+  );
+  const page = await getSurnamePage(slug, requestedContentLocale);
   if (!page) notFound();
   const research = page.research;
 

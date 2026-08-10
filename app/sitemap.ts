@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { withLocale } from "@/lib/i18n/url";
+import { withContentLocale, withLocale } from "@/lib/i18n/url";
 import { listSurnamePages } from "@/lib/research/surname-pages";
 
 const siteUrl =
@@ -15,7 +15,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     })),
     ...surnamePages.map(({ slug, locale, updatedAt }) => ({
-      url: `${siteUrl}${withLocale(`/surname/${slug}`, locale)}`,
+      url: `${siteUrl}${withContentLocale(
+        withLocale(`/surname/${slug}`, locale),
+        locale,
+      )}`,
       lastModified: new Date(updatedAt),
       changeFrequency: "monthly" as const,
       priority: 0.7,

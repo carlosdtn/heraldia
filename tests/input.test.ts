@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { withLocale } from "@/lib/i18n/url";
+import { withContentLocale, withLocale } from "@/lib/i18n/url";
 import {
   heraldiaInputSchema,
   normalizeSurnameForSearch,
@@ -60,6 +60,9 @@ describe("surname input", () => {
     expect(withLocale("/surname/munoz", "es")).toBe("/surname/munoz?lang=es");
     expect(withLocale("/surname/munoz?lang=en", "es")).toBe(
       "/surname/munoz?lang=es",
+    );
+    expect(withLocale(withContentLocale("/surname/munoz", "es"), "en")).toBe(
+      "/surname/munoz?content=es&lang=en",
     );
   });
 });

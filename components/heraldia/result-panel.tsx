@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { useI18n } from "@/components/i18n/language-provider";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { withLocale } from "@/lib/i18n/url";
+import { withContentLocale, withLocale } from "@/lib/i18n/url";
 import type { GeneratedEmblem, ResearchItem } from "@/lib/schemas/generation";
 import type { VisualBrief, VisualSymbol } from "@/lib/schemas/visual-brief";
 import { emblemSharePath } from "@/lib/storage/emblem-url";
@@ -169,7 +169,10 @@ export function ResultPanel({
         {item.slug ? (
           <a
             className={styles.canonicalLink}
-            href={withLocale(`/surname/${item.slug}`, item.locale)}
+            href={withContentLocale(
+              withLocale(`/surname/${item.slug}`, item.locale),
+              item.locale,
+            )}
           >
             {t("result.viewSurname")}
           </a>

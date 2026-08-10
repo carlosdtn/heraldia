@@ -80,7 +80,7 @@ Surname research is public-record material and does not vary between visitors, s
 
 The cache is keyed on the normalized surname and generated-content language. Family context is user-declared, is not evidence, and never enters the key or the stored payload — `writeCachedResearch` strips it at the boundary, and the caller's own context is re-applied on read. Entries become eligible for refresh after `RESEARCH_CACHE_TTL_DAYS` because every source carries a visible `retrievedAt`. The permanent `/surname/[slug]` registry may keep the last cached version available while a refresh is pending, so canonical URLs do not disappear.
 
-English and Spanish interface copy is selected with the stable `?lang=en` or `?lang=es` query parameter. The selected language is sent with a new research request, so generated research and visual-brief prose are produced and cached in that language. Changing the toggle afterward translates only the interface; it never rewrites or machine-translates an existing result.
+English and Spanish interface copy is selected with the stable `?lang=en` or `?lang=es` query parameter. The selected language is sent with a new research request, so generated research and visual-brief prose are produced and cached in that language. Changing the toggle afterward translates only the interface; it never rewrites or machine-translates an existing result. Canonical surname pages also carry `content=en|es` to pin the generated research language while `lang` remains free to change with the interface.
 
 The cache is an optimization, never a dependency. A missing migration, an unreachable database, or a row written by an older schema all degrade to a live model call rather than failing the request, so the code and the migration can be deployed in either order.
 
@@ -134,8 +134,9 @@ through a transaction-protected Postgres function. Equivalent normalized input
 reuses the same slug. If distinct spellings collapse to the same ASCII slug,
 the later entry receives a stable numeric suffix such as `pena-2`.
 
-`/surname/[slug]?lang=en|es` is the indexable public-record surface in the
-requested generated-content language. Personal emblem pages
+`/surname/[slug]?lang=en|es&content=en|es` is the indexable public-record
+surface. `content` pins the generated research language and `lang` controls
+only the interface. Personal emblem pages
 use `/e/[surname]-[uuid]`, remain `noindex`, and are available only after the
 visitor chooses **Share**. Legacy `/e/[uuid]` links redirect permanently to the
 cosmetic surname URL.
