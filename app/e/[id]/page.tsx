@@ -188,13 +188,16 @@ export default async function EmblemPage({ params, searchParams }: Props) {
               <span className={styles.eyebrow}>{t("emblem.palette")}</span>
               <div className={styles.paletteList}>
                 {brief.colors.map((color) => (
-                  <span className={styles.paletteItem} key={color.hex}>
+                  <article className={styles.paletteItem} key={color.hex}>
                     <span
                       className={styles.swatch}
                       style={{ background: color.hex }}
                     />
-                    {color.name}
-                  </span>
+                    <div>
+                      <strong>{color.name}</strong>
+                      <p>{color.meaning}</p>
+                    </div>
+                  </article>
                 ))}
               </div>
             </section>
