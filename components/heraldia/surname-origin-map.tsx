@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { useI18n } from "@/components/i18n/language-provider";
+import { CountryFlag } from "@/components/ui/country-flag";
 import {
   MapBounds,
   MapControls,
@@ -21,6 +22,8 @@ type MapPoint = {
   label: string;
   position: [number, number];
   confidence: string;
+  country: string | null;
+  countryCode: string | null;
 };
 
 function placeLabel(item: FulfilledResearch) {
@@ -48,6 +51,9 @@ export function SurnameOriginMap({ items }: { items: FulfilledResearch[] }) {
             label: placeLabel(item),
             position: [coordinates.latitude, coordinates.longitude],
             confidence: item.research.probableOrigin.confidence,
+            country: item.research.probableOrigin.value?.country ?? null,
+            countryCode:
+              item.research.probableOrigin.value?.countryCode ?? null,
           },
         ];
       }),
@@ -102,7 +108,15 @@ export function SurnameOriginMap({ items }: { items: FulfilledResearch[] }) {
             >
               <div className={styles.mapPopup}>
                 <span className={styles.mapPopupSurname}>{point.surname}</span>
-                <strong>{point.label}</strong>
+                <strong>
+                  <CountryFlag
+                    countryCode={point.countryCode}
+                    label={t("country.flag", {
+                      country: point.country ?? t("common.notEstablished"),
+                    })}
+                  />
+                  {point.label}
+                </strong>
                 <small>
                   {t("map.approximate", {
                     confidence: t(
@@ -129,7 +143,15 @@ export function SurnameOriginMap({ items }: { items: FulfilledResearch[] }) {
             onClick={() => setActiveSurname(point.surname)}
           >
             <span className={styles.mapLegendSurname}>{point.surname}</span>
-            <strong>{point.label}</strong>
+            <strong>
+              <CountryFlag
+                countryCode={point.countryCode}
+                label={t("country.flag", {
+                  country: point.country ?? t("common.notEstablished"),
+                })}
+              />
+              {point.label}
+            </strong>
           </button>
         ))}
       </div>

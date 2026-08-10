@@ -51,6 +51,9 @@ export const evidenceSourceSchema = z.object({
 
 export const geographicPlaceSchema = z.object({
   country: absent(z.string().max(100)),
+  // Default keeps cached JSON and local drafts written before this field
+  // parseable. Structured output still marks it as required for new research.
+  countryCode: absent(z.string().regex(/^[A-Z]{2}$/)).default(null),
   region: absent(z.string().max(120)),
   provinceOrDepartment: absent(z.string().max(120)),
   locality: absent(z.string().max(120)),

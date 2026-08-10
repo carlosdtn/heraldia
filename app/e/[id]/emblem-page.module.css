@@ -107,6 +107,15 @@
   margin-top: 28px;
 }
 
+.originCountry {
+  display: flex;
+  align-items: center;
+  margin: -2px 0 12px;
+  color: #3a362d;
+  font-family: var(--font-garamond), serif;
+  font-size: 18px;
+}
+
 .paletteList {
   display: flex;
   flex-wrap: wrap;

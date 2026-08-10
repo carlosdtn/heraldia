@@ -53,8 +53,9 @@ describe("evidence policy", () => {
       locality: "",
       approximatePeriod: "Around 1880",
     });
-    expect(research.probableOrigin.value?.country).toBe("Exampleland");
-    expect(research.currentDistribution[0]?.place.country).toBe("Exampleland");
+    expect(research.probableOrigin.value?.country).toBe("Portugal");
+    expect(research.probableOrigin.value?.countryCode).toBe("PT");
+    expect(research.currentDistribution[0]?.place.country).toBe("Portugal");
     expect(research.familyBranch?.place.country).toBe("Peru");
   });
 });

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { LanguageToggle } from "@/components/i18n/language-toggle";
+import { CountryFlag } from "@/components/ui/country-flag";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { withLocale } from "@/lib/i18n/url";
@@ -130,6 +131,17 @@ export default async function EmblemPage({ params }: Props) {
               <span className={styles.eyebrow}>
                 {t("result.probableOrigin")}
               </span>
+              {brief.region.country ? (
+                <p className={styles.originCountry}>
+                  <CountryFlag
+                    countryCode={brief.region.countryCode}
+                    label={t("country.flag", {
+                      country: brief.region.country,
+                    })}
+                  />
+                  {brief.region.country}
+                </p>
+              ) : null}
               <OriginMap region={brief.region} />
             </section>
           ) : null}

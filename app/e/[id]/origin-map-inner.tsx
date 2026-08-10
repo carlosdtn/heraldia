@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/components/i18n/language-provider";
+import { CountryFlag } from "@/components/ui/country-flag";
 import {
   MapBounds,
   MapControls,
@@ -22,6 +24,7 @@ function placeLabel(region: GeographicPlace) {
 }
 
 export function OriginMapInner({ region }: { region: GeographicPlace }) {
+  const { t } = useI18n();
   const coordinates = region.coordinates;
   if (!coordinates) return null;
   const position: [number, number] = [
@@ -35,7 +38,15 @@ export function OriginMapInner({ region }: { region: GeographicPlace }) {
         <MapBounds points={[position]} />
         <MapControls />
         <MapMarker position={position} active>
-          <strong>{placeLabel(region)}</strong>
+          <strong>
+            <CountryFlag
+              countryCode={region.countryCode}
+              label={t("country.flag", {
+                country: region.country ?? t("common.notEstablished"),
+              })}
+            />
+            {placeLabel(region)}
+          </strong>
         </MapMarker>
       </ShadcnMap>
     </div>

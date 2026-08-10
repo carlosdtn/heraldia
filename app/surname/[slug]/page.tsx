@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { OriginMap } from "@/app/e/[id]/origin-map";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
+import { CountryFlag } from "@/components/ui/country-flag";
 import { isLocale, type Locale, type MessageKey } from "@/lib/i18n/messages";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { withContentLocale, withLocale } from "@/lib/i18n/url";
@@ -94,7 +96,7 @@ function Claim({
   explanation,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   confidence: Confidence;
   confidenceLabel: string;
   explanation: string;
@@ -209,7 +211,18 @@ export default async function SurnamePage({ params, searchParams }: Props) {
           />
           <Claim
             label={t("result.probableOrigin")}
-            value={placeLabel(research.probableOrigin.value, notEstablished)}
+            value={
+              <span>
+                <CountryFlag
+                  countryCode={research.probableOrigin.value?.countryCode}
+                  label={t("country.flag", {
+                    country:
+                      research.probableOrigin.value?.country ?? notEstablished,
+                  })}
+                />
+                {placeLabel(research.probableOrigin.value, notEstablished)}
+              </span>
+            }
             confidence={research.probableOrigin.confidence}
             confidenceLabel={t(
               CONFIDENCE_KEYS[research.probableOrigin.confidence],
@@ -257,7 +270,15 @@ export default async function SurnamePage({ params, searchParams }: Props) {
                 const place = placeLabel(entry.place, notEstablished);
                 return (
                   <li key={`${entry.source.url}-${place}`}>
-                    <strong>{place}</strong>
+                    <strong>
+                      <CountryFlag
+                        countryCode={entry.place.countryCode}
+                        label={t("country.flag", {
+                          country: entry.place.country ?? notEstablished,
+                        })}
+                      />
+                      {place}
+                    </strong>
                     <span>
                       {[entry.frequency, entry.referenceYear]
                         .filter(Boolean)

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 import { useI18n } from "@/components/i18n/language-provider";
+import { CountryFlag } from "@/components/ui/country-flag";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { withContentLocale, withLocale } from "@/lib/i18n/url";
 import type { GeneratedEmblem, ResearchItem } from "@/lib/schemas/generation";
@@ -154,6 +155,14 @@ export function ResultPanel({
         <h3>{research.surname}</h3>
         <div className={styles.resultMetaLine}>
           <span>
+            <CountryFlag
+              countryCode={research.probableOrigin.value?.countryCode}
+              label={t("country.flag", {
+                country:
+                  research.probableOrigin.value?.country ??
+                  t("common.notEstablished"),
+              })}
+            />
             {placeLabel(
               research.probableOrigin.value,
               t("common.notEstablished"),

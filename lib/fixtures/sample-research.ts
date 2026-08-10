@@ -6,6 +6,7 @@ import type { GeographicPlace, SurnameResearch } from "@/lib/schemas/research";
 // fixtures spell out the fields they leave empty.
 const place = (values: Partial<GeographicPlace> = {}): GeographicPlace => ({
   country: null,
+  countryCode: null,
   region: null,
   provinceOrDepartment: null,
   locality: null,
@@ -69,9 +70,10 @@ export function sampleResearch(
     ),
     probableOrigin: claim(
       place({
-        country: "Exampleland",
+        country: "Portugal",
+        countryCode: "PT",
         region: "North Valley",
-        coordinates: { latitude: 43.3, longitude: -4.2 },
+        coordinates: { latitude: 39.5, longitude: -8.0 },
       }),
       es
         ? "Contexto geográfico sintético para desarrollo local."
@@ -91,7 +93,7 @@ export function sampleResearch(
     ),
     currentDistribution: [
       {
-        place: place({ country: "Exampleland" }),
+        place: place({ country: "Portugal", countryCode: "PT" }),
         incidence: null,
         frequency: es ? "Distribución de prueba" : "Fixture distribution",
         referenceYear: null,

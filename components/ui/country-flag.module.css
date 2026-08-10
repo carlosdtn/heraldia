@@ -1,0 +1,8 @@
+.flag {
+  display: inline-block;
+  flex: 0 0 auto;
+  margin-right: 0.38em;
+  font-size: 1.18em;
+  line-height: 1;
+  vertical-align: -0.08em;
+}

@@ -13,6 +13,7 @@ function brief(): VisualBrief {
     historicalPeriod: "1720",
     region: {
       country: "Exampleland",
+      countryCode: null,
       region: null,
       provinceOrDepartment: null,
       locality: null,
