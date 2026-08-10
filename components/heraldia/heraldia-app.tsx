@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ResultPanel } from "@/components/heraldia/result-panel";
 import { useI18n } from "@/components/i18n/language-provider";
@@ -111,6 +111,14 @@ export function HeraldiaApp() {
   const [rateLimitError, setRateLimitError] = useState<ApiRequestError | null>(
     null,
   );
+  const rateLimitFocusRef = useRef<HTMLElement | null>(null);
+
+  function rememberRequestFocus() {
+    rateLimitFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -193,7 +201,9 @@ export function HeraldiaApp() {
     input: HeraldiaInput,
     currentResults: ResearchItem[],
     regenerate = false,
+    previousEmblem?: GeneratedEmblem,
   ) {
+    rememberRequestFocus();
     setEmblems((current) => ({
       ...current,
       [item.surname]: { status: "loading" },
@@ -227,12 +237,15 @@ export function HeraldiaApp() {
       const message = key ? t(key) : t("error.imageFailed");
       setEmblems((current) => ({
         ...current,
-        [item.surname]: { status: "error", message },
+        [item.surname]: previousEmblem
+          ? { status: "ready", emblem: previousEmblem }
+          : { status: "error", message },
       }));
     }
   }
 
   async function submit() {
+    rememberRequestFocus();
     setError("");
     setStorageWarning("");
     let input: HeraldiaInput;
@@ -281,6 +294,7 @@ export function HeraldiaApp() {
   }
 
   async function shareEmblem(emblem: GeneratedEmblem, style: HeraldiaStyle) {
+    rememberRequestFocus();
     let published: ReturnType<typeof publishEmblemResponseSchema.parse>;
     try {
       const response = await fetch("/api/publish-emblem", {
@@ -523,9 +537,18 @@ export function HeraldiaApp() {
                   emblem={emblems[item.surname]}
                   onDownload={download}
                   onShare={(emblem) => shareEmblem(emblem, form.style)}
-                  onRegenerate={() =>
-                    generateOne(item, buildInput(), results, true)
-                  }
+                  onRegenerate={() => {
+                    const previous = emblems[item.surname];
+                    return generateOne(
+                      item,
+                      buildInput(),
+                      results,
+                      true,
+                      previous?.status === "ready"
+                        ? previous.emblem
+                        : undefined,
+                    );
+                  }}
                 />
               ))}
               {results
@@ -598,6 +621,7 @@ export function HeraldiaApp() {
         </footer>
         <RateLimitModal
           error={rateLimitError}
+          returnFocus={rateLimitFocusRef.current}
           onClose={() => setRateLimitError(null)}
         />
       </div>

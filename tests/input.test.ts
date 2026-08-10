@@ -6,6 +6,7 @@ import {
   surnameSchema,
   surnameSlug,
 } from "@/lib/schemas/input";
+import { emblemIdFromParam, emblemSharePath } from "@/lib/storage/emblem-url";
 
 describe("surname input", () => {
   test("accepts Unicode names and preserves diacritics", () => {
@@ -45,5 +46,13 @@ describe("surname input", () => {
     expect(
       heraldiaInputSchema.safeParse({ ...base, surname: "" }).success,
     ).toBe(false);
+  });
+
+  test("keeps legacy emblem IDs compatible with cosmetic surname URLs", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    expect(emblemSharePath("García López", id)).toBe(`/e/garcia-lopez-${id}`);
+    expect(emblemIdFromParam(id)).toBe(id);
+    expect(emblemIdFromParam(`garcia-lopez-${id}`)).toBe(id);
+    expect(emblemIdFromParam("garcia-lopez-not-an-id")).toBeNull();
   });
 });

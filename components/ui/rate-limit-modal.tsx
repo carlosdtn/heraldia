@@ -29,20 +29,32 @@ function durationLabel(seconds: number) {
 export function RateLimitModal({
   error,
   onClose,
+  returnFocus,
 }: {
   error: ApiRequestError | null;
   onClose: () => void;
+  returnFocus?: HTMLElement | null;
 }) {
   const { t } = useI18n();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const [remaining, setRemaining] = useState(error?.retryAfterSeconds ?? 0);
 
   useEffect(() => {
     if (!error) return;
     setRemaining(error.retryAfterSeconds ?? 0);
+    previousFocusRef.current =
+      returnFocus ??
+      (document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null);
     closeRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      if (event.key === "Tab") {
+        event.preventDefault();
+        closeRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     const timer = window.setInterval(
@@ -52,8 +64,9 @@ export function RateLimitModal({
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.clearInterval(timer);
+      previousFocusRef.current?.focus();
     };
-  }, [error, onClose]);
+  }, [error, onClose, returnFocus]);
 
   if (!error) return null;
   const messageKey = MESSAGE_KEYS[error.code] ?? "rate.RATE_LIMIT_UNAVAILABLE";
@@ -65,10 +78,11 @@ export function RateLimitModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="rate-limit-title"
+        aria-describedby="rate-limit-description"
       >
         <span className={styles.eyebrow}>Heraldia</span>
         <h2 id="rate-limit-title">{t("rate.title")}</h2>
-        <p>{t(messageKey)}</p>
+        <p id="rate-limit-description">{t(messageKey)}</p>
         {remaining > 0 ? (
           <strong>{t("rate.retry", { time: durationLabel(remaining) })}</strong>
         ) : null}

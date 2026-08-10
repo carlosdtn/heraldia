@@ -111,6 +111,14 @@ Supabase executes acquisition atomically inside Postgres, so limits remain consi
 - Draft metadata never contains a base64 PNG. Published images restore from
   their server URL; an IndexedDB blob remains the local fallback and keeps
   unpublished variations private.
+- Unpublished personal variations have zero server retention: clearing the
+  draft removes their local IndexedDB blobs. Published links and canonical
+  cache images are retained until an explicit removal request or operational
+  cleanup.
+- Storage writes create the database row first and delete it when an upload
+  fails, minimizing partial records. `bun run cleanup:storage` audits old
+  Storage objects without a matching row in dry-run mode. It ignores objects
+  newer than 24 hours and deletes only when run with `--apply`.
 - Supabase also stores HMAC-anonymized rate-limit identifiers and counters, not
   raw IP addresses.
 - Drafts remain in the visitor's browser and can be cleared from the interface.

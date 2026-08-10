@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 
 import { getEnv } from "@/lib/config/env";
 import { generateEmblem } from "@/lib/image/generate-emblem";
@@ -130,9 +131,11 @@ export async function POST(request: Request) {
         { status: 503 },
       );
     }
-    const status = ["REQUEST_TOO_LARGE", "INVALID_JSON"].includes(message)
-      ? 400
-      : 502;
+    const status =
+      error instanceof ZodError ||
+      ["REQUEST_TOO_LARGE", "INVALID_JSON"].includes(message)
+        ? 400
+        : 502;
     return NextResponse.json(
       {
         code: status === 400 ? "INVALID_REQUEST" : "IMAGE_GENERATION_FAILED",

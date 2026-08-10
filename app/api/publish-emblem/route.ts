@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 
 import { isValidPngBase64 } from "@/lib/image/validate-png";
 import { publishEmblemRequestSchema } from "@/lib/schemas/generation";
@@ -80,7 +81,9 @@ export async function POST(request: Request) {
       );
     }
     const message = error instanceof Error ? error.message : "";
-    const invalid = ["REQUEST_TOO_LARGE", "INVALID_JSON"].includes(message);
+    const invalid =
+      error instanceof ZodError ||
+      ["REQUEST_TOO_LARGE", "INVALID_JSON"].includes(message);
     return NextResponse.json(
       {
         code: invalid ? "INVALID_REQUEST" : "PUBLISH_FAILED",
