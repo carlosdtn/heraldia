@@ -541,10 +541,12 @@ export function EmblemInspector({
         backTexture.colorSpace = THREE.SRGBColorSpace;
         backTexture.anisotropy = frontTexture.anisotropy;
 
-        const edgeMaterial = new THREE.MeshStandardMaterial({
-          color: sampledColor,
-          metalness: 0,
-          roughness: 1,
+        // Preserve the image-derived reverse color while darkening the edge
+        // just enough to read as depth instead of a bright white outline.
+        const edgeColor = new THREE.Color(sampledColor).multiplyScalar(0.18);
+        const edgeMaterial = new THREE.MeshBasicMaterial({
+          color: edgeColor,
+          toneMapped: false,
         });
         const frontMaterial = new THREE.MeshStandardMaterial({
           alphaTest: 0.08,
