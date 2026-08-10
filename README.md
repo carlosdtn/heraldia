@@ -93,10 +93,18 @@ For network-free development, set `HERALDIA_USE_FIXTURES=true` and `RATE_LIMIT_B
 ```bash
 bun dev
 bun test
+bun run test:e2e
 bun run check
 bun run typecheck
 bun run build
 ```
+
+Install the E2E browser engines once with
+`bunx playwright install chromium webkit`. The Playwright suite runs the full
+fixture-backed journey in desktop Chromium, Android Chromium, and iPhone
+WebKit. It never contacts OpenAI or Supabase and includes automated WCAG A/AA,
+keyboard, responsive-overflow, download, sharing, regeneration, draft restore,
+and cleanup checks.
 
 ## Research cache
 
