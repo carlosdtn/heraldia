@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { getEnv } from "@/lib/config/env";
 import { generateEmblem } from "@/lib/image/generate-emblem";
 import { generateEmblemRequestSchema } from "@/lib/schemas/generation";
 import {
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
         surname: input.visualBrief.surname,
         imageBase64,
         mimeType: "image/png",
-        model: "gpt-image-1",
+        model: getEnv().OPENAI_IMAGE_MODEL,
         visualBrief: input.visualBrief,
       },
       {

@@ -11,9 +11,22 @@ const optionalUrl = z.preprocess(
   z.url().optional(),
 );
 
+// gpt-image-1 and gpt-image-1-mini are scheduled for API removal on
+// 2026-12-01; gpt-image-1.5 and gpt-image-2 are the successors. Keeping the
+// model in env means the migration is a redeploy, not a code change.
+export const IMAGE_MODELS = [
+  "gpt-image-1-mini",
+  "gpt-image-1",
+  "gpt-image-1.5",
+  "gpt-image-2",
+] as const;
+
 const envSchema = z.object({
   OPENAI_API_KEY: optionalString,
-  OPENAI_IMAGE_MODEL: z.literal("gpt-image-1").default("gpt-image-1"),
+  // Enumerated rather than a free string: this is the dominant cost driver, so
+  // a typo must fail startup instead of silently billing a pricier model.
+  OPENAI_IMAGE_MODEL: z.enum(IMAGE_MODELS).default("gpt-image-1-mini"),
+  OPENAI_IMAGE_QUALITY: z.enum(["low", "medium", "high"]).default("low"),
   // Extend alongside the adapter map in lib/ai/research-provider.ts.
   RESEARCH_PROVIDER: z.enum(["openai"]).default("openai"),
   RESEARCH_MODEL: z.string().min(1).default("gpt-5-mini"),
@@ -30,7 +43,7 @@ const envSchema = z.object({
   // carries a retrievedAt the user can see, so entries should not age forever.
   RESEARCH_CACHE_TTL_DAYS: z.coerce.number().int().positive().default(30),
   MAX_RESEARCH_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(10),
-  MAX_IMAGE_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(10),
+  MAX_IMAGE_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(5),
   IMAGE_REQUEST_COOLDOWN_SECONDS: z.coerce
     .number()
     .int()

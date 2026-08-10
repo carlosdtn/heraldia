@@ -22,7 +22,7 @@ export async function generateEmblem(
     model: env.OPENAI_IMAGE_MODEL,
     prompt,
     size: "1024x1024",
-    quality: "medium",
+    quality: env.OPENAI_IMAGE_QUALITY,
     output_format: "png",
     n: 1,
   });

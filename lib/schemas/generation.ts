@@ -48,7 +48,9 @@ export const generatedEmblemSchema = z.object({
   surname: z.string(),
   imageBase64: z.string().min(100),
   mimeType: z.literal("image/png"),
-  model: z.literal("gpt-image-1"),
+  // Informational label echoed back to the client. Kept as a plain string so a
+  // draft saved under an older image model still parses after a model switch.
+  model: z.string().min(1),
   visualBrief: visualBriefSchema,
 });
 
