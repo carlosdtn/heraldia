@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
+import { LanguageToggle } from "@/components/i18n/language-toggle";
+import type { MessageKey } from "@/lib/i18n/messages";
+import { getServerTranslator } from "@/lib/i18n/server";
 import { STYLE_LABELS } from "@/lib/schemas/input";
 import { getEmblem } from "@/lib/storage/emblem-store";
+import { emblemIdFromParam, emblemSharePath } from "@/lib/storage/emblem-url";
 
 import { CopyLinkButton } from "./copy-link-button";
 import styles from "./emblem-page.module.css";
@@ -14,20 +18,35 @@ type Props = { params: Promise<{ id: string }> };
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://heraldia.carlostarmeno.com";
 
+const STYLE_MESSAGE_KEYS: Record<string, MessageKey> = {
+  "traditional-heraldic": "style.traditional-heraldic",
+  "iberian-medieval": "style.iberian-medieval",
+  "contemporary-minimal": "style.contemporary-minimal",
+  "epic-fantasy": "style.epic-fantasy",
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t } = await getServerTranslator();
   const { id } = await params;
-  const emblem = await getEmblem(id);
+  const emblemId = emblemIdFromParam(id);
+  const emblem = emblemId ? await getEmblem(emblemId) : null;
   if (!emblem) return { title: "Emblem not found — Heraldia" };
 
-  const title = `${emblem.surname} — an original emblem by Heraldia`;
-  const description = `${STYLE_LABELS[emblem.style as keyof typeof STYLE_LABELS] ?? emblem.style} emblem inspired by the probable history of the surname ${emblem.surname}.`;
+  const style = STYLE_MESSAGE_KEYS[emblem.style]
+    ? t(STYLE_MESSAGE_KEYS[emblem.style])
+    : emblem.style;
+  const title = `${emblem.surname} — ${t("emblem.title")}`;
+  const description = t("emblem.metaDescription", {
+    style,
+    surname: emblem.surname,
+  });
   return {
     title,
     description,
     openGraph: {
       title,
       description,
-      url: `${siteUrl}/e/${id}`,
+      url: `${siteUrl}${emblemSharePath(emblem.surname, emblem.id)}`,
       type: "article",
     },
     // Metadata fields are shallow-merged with the parent layout, so `card`
@@ -43,39 +62,50 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EmblemPage({ params }: Props) {
+  const { t } = await getServerTranslator();
   const { id } = await params;
-  const emblem = await getEmblem(id);
+  const emblemId = emblemIdFromParam(id);
+  const emblem = emblemId ? await getEmblem(emblemId) : null;
   if (!emblem) notFound();
+
+  const sharePath = emblemSharePath(emblem.surname, emblem.id);
+  if (`/e/${id}` !== sharePath) permanentRedirect(sharePath);
 
   const { visual_brief: brief } = emblem;
   const symbols = [...brief.primarySymbols, ...brief.secondarySymbols];
-  const shareUrl = `${siteUrl}/e/${id}`;
+  const shareUrl = `${siteUrl}${sharePath}`;
 
   return (
     <main className={styles.page}>
       <div className={styles.container}>
-        <Link className={styles.brand} href="/">
-          Heraldia
-        </Link>
+        <header className={styles.pageHeader}>
+          <Link className={styles.brand} href="/">
+            Heraldia
+          </Link>
+          <LanguageToggle />
+        </header>
 
         <div className={styles.card}>
           <figure className={styles.figure}>
             {/* biome-ignore lint/performance/noImgElement: fixed-size server-rendered PNG, no responsive variants needed */}
             <img
               className={styles.emblemImage}
-              src={`/api/emblem/${id}`}
-              alt={`Original artistic emblem for ${emblem.surname}`}
+              src={`/api/emblem/${emblem.id}`}
+              alt={`${t("result.originalEmblem")} — ${emblem.surname}`}
               width={1024}
               height={1024}
             />
             <figcaption className={styles.caption}>
-              original emblem · {brief.emblemType.replaceAll("-", " ")}
+              {t("result.originalEmblem")} ·{" "}
+              {brief.emblemType.replaceAll("-", " ")}
             </figcaption>
           </figure>
 
           <span className={styles.styleLabel}>
-            {STYLE_LABELS[emblem.style as keyof typeof STYLE_LABELS] ??
-              emblem.style}
+            {STYLE_MESSAGE_KEYS[emblem.style]
+              ? t(STYLE_MESSAGE_KEYS[emblem.style])
+              : (STYLE_LABELS[emblem.style as keyof typeof STYLE_LABELS] ??
+                emblem.style)}
           </span>
           <h1 className={styles.title}>{emblem.surname}</h1>
 
@@ -85,14 +115,16 @@ export default async function EmblemPage({ params }: Props) {
 
           {brief.region ? (
             <section className={styles.section}>
-              <span className={styles.eyebrow}>Probable origin</span>
+              <span className={styles.eyebrow}>
+                {t("result.probableOrigin")}
+              </span>
               <OriginMap region={brief.region} />
             </section>
           ) : null}
 
           {brief.colors.length ? (
             <section className={styles.section}>
-              <span className={styles.eyebrow}>Palette</span>
+              <span className={styles.eyebrow}>{t("emblem.palette")}</span>
               <div className={styles.paletteList}>
                 {brief.colors.map((color) => (
                   <span className={styles.paletteItem} key={color.hex}>
@@ -109,7 +141,7 @@ export default async function EmblemPage({ params }: Props) {
 
           {symbols.length ? (
             <section className={styles.section}>
-              <span className={styles.eyebrow}>Symbols</span>
+              <span className={styles.eyebrow}>{t("emblem.symbols")}</span>
               <div className={styles.symbolGrid}>
                 {symbols.map((symbol, index) => (
                   <div
@@ -126,16 +158,13 @@ export default async function EmblemPage({ params }: Props) {
 
           <div className={styles.actions}>
             <Link className={styles.primaryButton} href="/">
-              Create your own emblem
+              {t("emblem.create")}
             </Link>
             <CopyLinkButton url={shareUrl} />
           </div>
 
           <p className={styles.disclaimer}>
-            This emblem is an original artistic interpretation inspired by the
-            probable historical and cultural context of the surname{" "}
-            {emblem.surname}. Sharing a surname does not establish descent from
-            a lineage or rights to a historical coat of arms.
+            {t("emblem.disclaimer", { surname: emblem.surname })}
           </p>
         </div>
       </div>

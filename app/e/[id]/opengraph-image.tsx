@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { getEmblem, getEmblemImageBytes } from "@/lib/storage/emblem-store";
+import { emblemIdFromParam } from "@/lib/storage/emblem-url";
 
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
@@ -8,37 +9,43 @@ export const contentType = "image/png";
 
 const FALLBACK_COLORS = ["#2e4636", "#6e2634"];
 
+function fallbackImage() {
+  return new ImageResponse(
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: `linear-gradient(135deg, ${FALLBACK_COLORS[0]}, ${FALLBACK_COLORS[1]})`,
+        fontFamily: "serif",
+        fontSize: 64,
+        color: "#f6f2e9",
+        letterSpacing: 4,
+      }}
+    >
+      HERALDIA
+    </div>,
+    size,
+  );
+}
+
 export default async function OpengraphImage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const emblemId = emblemIdFromParam(id);
+  if (!emblemId) return fallbackImage();
   const [emblem, bytes] = await Promise.all([
-    getEmblem(id),
-    getEmblemImageBytes(id),
+    getEmblem(emblemId),
+    getEmblemImageBytes(emblemId),
   ]);
 
   if (!emblem || !bytes) {
-    return new ImageResponse(
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: `linear-gradient(135deg, ${FALLBACK_COLORS[0]}, ${FALLBACK_COLORS[1]})`,
-          fontFamily: "serif",
-          fontSize: 64,
-          color: "#f6f2e9",
-          letterSpacing: 4,
-        }}
-      >
-        HERALDIA
-      </div>,
-      size,
-    );
+    return fallbackImage();
   }
 
   const dataUri = `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`;

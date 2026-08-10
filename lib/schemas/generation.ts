@@ -14,6 +14,7 @@ export const researchItemSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("fulfilled"),
     surname: z.string(),
+    slug: z.string().nullable().default(null),
     research: surnameResearchSchema,
     visualBrief: visualBriefSchema,
   }),
@@ -63,6 +64,15 @@ export const generatedEmblemSchema = z.object({
   // this field existed still parse.
   id: z.uuid().nullable().default(null),
 });
+
+export const publishEmblemRequestSchema = generatedEmblemSchema
+  .omit({ id: true })
+  .extend({
+    imageBase64: z.string().min(100).max(7_000_000),
+    style: z.enum(STYLE_VALUES),
+  });
+
+export const publishEmblemResponseSchema = z.object({ id: z.uuid() });
 
 export const localDraftSchema = z.object({
   version: z.literal(2),

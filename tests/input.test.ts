@@ -9,7 +9,7 @@ import {
 
 describe("surname input", () => {
   test("accepts Unicode names and preserves diacritics", () => {
-    expect(surnameSchema.parse("  Tarmeño  ")).toBe("Tarmeño");
+    expect(surnameSchema.parse("  Castañeda  ")).toBe("Castañeda");
     expect(surnameSchema.parse("D’Alembert-Silva")).toBe("D’Alembert-Silva");
   });
 
@@ -28,18 +28,18 @@ describe("surname input", () => {
     expect(surnameSlug("Peña")).toBe("pena");
     expect(surnameSlug("García López")).toBe("garcia-lopez");
     expect(surnameSlug("O’Higgins")).toBe("o-higgins");
-    expect(surnameSlug("  Tarmeño  ")).toBe("tarmeno");
+    expect(surnameSlug("  Castañeda  ")).toBe("castaneda");
   });
 
   test("requires exactly one surname", () => {
     const base = { familyContext: {}, style: "traditional-heraldic" };
     expect(
-      heraldiaInputSchema.safeParse({ ...base, surname: "Noriega" }).success,
+      heraldiaInputSchema.safeParse({ ...base, surname: "Quispe" }).success,
     ).toBe(true);
     expect(
       heraldiaInputSchema.safeParse({
         ...base,
-        surnames: ["Noriega", "Tarmeno"],
+        surnames: ["Quispe", "Salazar"],
       }).success,
     ).toBe(false);
     expect(

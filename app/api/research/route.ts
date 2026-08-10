@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { researchSurname } from "@/lib/research/research-surname";
+import { registerSurnamePage } from "@/lib/research/surname-pages";
 import type { ResearchItem, SafeError } from "@/lib/schemas/generation";
 import { heraldiaInputSchema } from "@/lib/schemas/input";
 import {
@@ -58,9 +59,14 @@ export async function POST(request: Request) {
         input.familyContext,
       );
       const visualBrief = await buildVisualBrief(research, input.style);
+      const slug = await registerSurnamePage(
+        research.normalizedSurname,
+        research.surname,
+      );
       result = {
         status: "fulfilled",
         surname: input.surname,
+        slug,
         research,
         visualBrief,
       };

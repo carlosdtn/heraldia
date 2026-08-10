@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 
+import { useI18n } from "@/components/i18n/language-provider";
+
 import styles from "./emblem-page.module.css";
 
 export function CopyLinkButton({ url }: { url: string }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -19,7 +22,7 @@ export function CopyLinkButton({ url }: { url: string }) {
 
   return (
     <button className={styles.secondaryButton} type="button" onClick={copy}>
-      {copied ? "Link copied" : "Copy link"}
+      {copied ? t("emblem.copied") : t("emblem.copy")}
     </button>
   );
 }

@@ -38,8 +38,9 @@ Modern distribution, etymological origin, historical place, earliest documented 
 - Official OpenAI SDK with `gpt-image-1`
 - Zod validation
 - React Leaflet with OpenStreetMap and CARTO tiles
-- Supabase Postgres for durable distributed rate limits
-- Browser-only `localStorage` persistence
+- Supabase Postgres and Storage for rate limits, shared research, canonical
+  image reuse, and explicitly published emblem links
+- Browser `localStorage` for the current draft
 
 ## Deployment
 
@@ -77,7 +78,7 @@ bun run build
 
 Surname research is public-record material and does not vary between visitors, so results are cached in Supabase and reused. A hit skips the model entirely, which removes both the per-request cost and the dominant share of the latency.
 
-The cache is keyed on the normalized surname alone. Family context is user-declared, is not evidence, and never enters the key or the stored payload — `writeCachedResearch` strips it at the boundary, and the caller's own context is re-applied on read. Entries expire after `RESEARCH_CACHE_TTL_DAYS` because every source carries a visible `retrievedAt`.
+The cache is keyed on the normalized surname alone. Family context is user-declared, is not evidence, and never enters the key or the stored payload — `writeCachedResearch` strips it at the boundary, and the caller's own context is re-applied on read. Entries become eligible for refresh after `RESEARCH_CACHE_TTL_DAYS` because every source carries a visible `retrievedAt`. The permanent `/surname/[slug]` registry may keep the last cached version available while a refresh is pending, so canonical URLs do not disappear.
 
 The cache is an optimization, never a dependency. A missing migration, an unreachable database, or a row written by an older schema all degrade to a live model call rather than failing the request, so the code and the migration can be deployed in either order.
 
@@ -89,7 +90,7 @@ Image generation dominates the running cost, so the model and quality are enviro
 
 ## Rate limits
 
-Research and image routes enforce separate daily limits per HMAC-anonymized IP, plus a per-kind cooldown and a concurrent-request cap. The image cooldown defaults to 300 seconds, so a client generates at most one emblem every five minutes on top of the daily cap.
+Research, image, and publish routes enforce separate daily limits per HMAC-anonymized IP, plus a per-kind cooldown and a concurrent-request cap. The image cooldown defaults to 300 seconds, so a client generates at most one emblem every five minutes on top of the daily cap. Publishing has its own lighter limit because it writes a multi-megabyte object without calling an image model.
 
 `MAX_CONCURRENT_IMAGE_REQUESTS` must stay at `1`. The cooldown is only evaluated when no lease is active, so a higher value lets that many requests through before the first cooldown window starts.
 
@@ -100,6 +101,26 @@ Supabase executes acquisition atomically inside Postgres, so limits remain consi
 - The surname and optional family context are sent to the configured research provider.
 - Visual briefs are sent to OpenAI for image generation.
 - API keys remain on the server.
-- The server does not persist research, family context, prompts, or images.
-- Supabase stores only HMAC-anonymized rate-limit identifiers and counters.
-- Drafts remain in the user's browser and can be cleared from the interface.
+- Shared research is persisted by normalized surname with family context removed.
+- A canonical surname-and-style image may be stored internally and reused, but
+  it has no public personal page by default.
+- Personal variations remain in the browser until the visitor explicitly
+  chooses **Share**. Publishing creates an immutable public link and stores the
+  PNG in a private Supabase Storage bucket; Postgres stores only its object path
+  identity and structured visual brief.
+- Supabase also stores HMAC-anonymized rate-limit identifiers and counters, not
+  raw IP addresses.
+- Drafts remain in the visitor's browser and can be cleared from the interface.
+- The full public policy is available at `/privacy`.
+
+## Canonical surname pages
+
+Every successfully researched surname is assigned a permanent, URL-safe slug
+through a transaction-protected Postgres function. Equivalent normalized input
+reuses the same slug. If distinct spellings collapse to the same ASCII slug,
+the later entry receives a stable numeric suffix such as `pena-2`.
+
+`/surname/[slug]` is the indexable public-record surface. Personal emblem pages
+use `/e/[surname]-[uuid]`, remain `noindex`, and are available only after the
+visitor chooses **Share**. Legacy `/e/[uuid]` links redirect permanently to the
+cosmetic surname URL.

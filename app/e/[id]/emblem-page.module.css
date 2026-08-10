@@ -23,6 +23,12 @@
   text-transform: uppercase;
   text-decoration: none;
 }
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
 
 .card {
   margin-top: 32px;

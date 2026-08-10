@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { useI18n } from "@/components/i18n/language-provider";
 import {
   MapBounds,
   MapControls,
@@ -35,6 +36,7 @@ function placeLabel(item: FulfilledResearch) {
 }
 
 export function SurnameOriginMap({ items }: { items: FulfilledResearch[] }) {
+  const { t } = useI18n();
   const points = useMemo(
     () =>
       items.flatMap<MapPoint>((item) => {
@@ -62,18 +64,12 @@ export function SurnameOriginMap({ items }: { items: FulfilledResearch[] }) {
   if (points.length === 0) return null;
 
   return (
-    <section
-      className={styles.originMapSection}
-      aria-label="Probable surname origins map"
-    >
+    <section className={styles.originMapSection} aria-label={t("map.aria")}>
       <div className={styles.originMapHeading}>
         <div>
-          <span className={styles.eyebrowBurgundy}>Geographic context</span>
-          <h3>Probable surname origins</h3>
-          <p>
-            Approximate map positions based on the researched places, not proof
-            of ancestry.
-          </p>
+          <span className={styles.eyebrowBurgundy}>{t("map.context")}</span>
+          <h3>{t("map.title")}</h3>
+          <p>{t("map.disclaimer")}</p>
         </div>
         <div className={styles.mapTabs}>
           {points.map((point) => (
@@ -108,7 +104,17 @@ export function SurnameOriginMap({ items }: { items: FulfilledResearch[] }) {
                 <span className={styles.mapPopupSurname}>{point.surname}</span>
                 <strong>{point.label}</strong>
                 <small>
-                  {point.confidence} confidence · approximate position
+                  {t("map.approximate", {
+                    confidence: t(
+                      point.confidence === "high"
+                        ? "confidence.high"
+                        : point.confidence === "medium"
+                          ? "confidence.medium"
+                          : point.confidence === "low"
+                            ? "confidence.low"
+                            : "confidence.unknown",
+                    ).toLocaleLowerCase(),
+                  })}
                 </small>
               </div>
             </MapMarker>

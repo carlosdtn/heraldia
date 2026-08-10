@@ -13,7 +13,7 @@ import { readJsonBody } from "@/lib/security/request-body";
 import {
   findCanonicalEmblem,
   getEmblemImageBytes,
-  saveEmblem,
+  saveCanonicalEmblem,
 } from "@/lib/storage/emblem-store";
 
 export const runtime = "nodejs";
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
               mimeType: "image/png",
               model: canonical.model,
               visualBrief: canonical.visual_brief,
-              id: canonical.id,
+              id: null,
             },
             { headers: { "Cache-Control": "no-store" } },
           );
@@ -63,13 +63,15 @@ export async function POST(request: Request) {
       input.variationInstruction,
     );
     const model = getEnv().OPENAI_IMAGE_MODEL;
-    const id = await saveEmblem({
-      surname: input.visualBrief.surname,
-      style: input.style,
-      visualBrief: input.visualBrief,
-      model,
-      imageBase64,
-    });
+    if (!input.regenerate) {
+      await saveCanonicalEmblem({
+        surname: input.visualBrief.surname,
+        style: input.style,
+        visualBrief: input.visualBrief,
+        model,
+        imageBase64,
+      });
+    }
     return NextResponse.json(
       {
         surname: input.visualBrief.surname,
@@ -77,7 +79,7 @@ export async function POST(request: Request) {
         mimeType: "image/png",
         model,
         visualBrief: input.visualBrief,
-        id,
+        id: null,
       },
       {
         headers: {

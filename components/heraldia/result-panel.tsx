@@ -1,6 +1,12 @@
-import Image from "next/image";
+"use client";
 
+import Image from "next/image";
+import { useState } from "react";
+
+import { useI18n } from "@/components/i18n/language-provider";
+import type { MessageKey } from "@/lib/i18n/messages";
 import type { GeneratedEmblem, ResearchItem } from "@/lib/schemas/generation";
+import { emblemSharePath } from "@/lib/storage/emblem-url";
 
 import styles from "./heraldia.module.css";
 
@@ -15,28 +21,36 @@ type Props = {
   index: number;
   onRegenerate: () => void;
   onDownload: (emblem: GeneratedEmblem) => void;
+  onShare: (emblem: GeneratedEmblem) => Promise<void>;
 };
 
-const CONFIDENCE_LABELS = {
-  high: "High confidence",
-  medium: "Medium confidence",
-  low: "Low confidence",
-  unknown: "Unknown confidence",
+const CONFIDENCE_KEYS: Record<
+  "high" | "medium" | "low" | "unknown",
+  MessageKey
+> = {
+  high: "confidence.high",
+  medium: "confidence.medium",
+  low: "confidence.low",
+  unknown: "confidence.unknown",
 };
 
 function placeLabel(
-  place?: {
-    country?: string | null;
-    region?: string | null;
-    provinceOrDepartment?: string | null;
-    locality?: string | null;
-  } | null,
+  place:
+    | {
+        country?: string | null;
+        region?: string | null;
+        provinceOrDepartment?: string | null;
+        locality?: string | null;
+      }
+    | null
+    | undefined,
+  fallback: string,
 ) {
   return place
     ? [place.locality, place.provinceOrDepartment, place.region, place.country]
         .filter(Boolean)
         .join(", ")
-    : "Not established";
+    : fallback;
 }
 
 function Claim({
@@ -47,15 +61,16 @@ function Claim({
 }: {
   label: string;
   value: string;
-  confidence: keyof typeof CONFIDENCE_LABELS;
+  confidence: keyof typeof CONFIDENCE_KEYS;
   explanation: string;
 }) {
+  const { t } = useI18n();
   return (
     <div className={styles.claim}>
       <div className={styles.claimHeading}>
         <span className={styles.eyebrowBurgundy}>{label}</span>
         <span className={`${styles.confidence} ${styles[confidence]}`}>
-          {CONFIDENCE_LABELS[confidence]}
+          {t(CONFIDENCE_KEYS[confidence])}
         </span>
       </div>
       <p>{value}</p>
@@ -70,7 +85,12 @@ export function ResultPanel({
   index,
   onRegenerate,
   onDownload,
+  onShare,
 }: Props) {
+  const { t } = useI18n();
+  const [shareStatus, setShareStatus] = useState<"idle" | "sharing" | "error">(
+    "idle",
+  );
   const { research, visualBrief } = item;
   const imageUrl =
     emblem?.status === "ready"
@@ -98,6 +118,16 @@ export function ResultPanel({
     for (const source of reference.sources) sources.set(source.url, source);
   }
 
+  async function share(emblem: GeneratedEmblem) {
+    setShareStatus("sharing");
+    try {
+      await onShare(emblem);
+      setShareStatus("idle");
+    } catch {
+      setShareStatus("error");
+    }
+  }
+
   return (
     <article
       className={styles.resultPanel}
@@ -106,14 +136,24 @@ export function ResultPanel({
       <header className={styles.resultHeader}>
         <h3>{research.surname}</h3>
         <div className={styles.resultMetaLine}>
-          <span>{placeLabel(research.probableOrigin.value)}</span>
+          <span>
+            {placeLabel(
+              research.probableOrigin.value,
+              t("common.notEstablished"),
+            )}
+          </span>
           <span className={styles.dot} />
           <span
             className={`${styles.confidence} ${styles[research.probableOrigin.confidence]}`}
           >
-            {CONFIDENCE_LABELS[research.probableOrigin.confidence]}
+            {t(CONFIDENCE_KEYS[research.probableOrigin.confidence])}
           </span>
         </div>
+        {item.slug ? (
+          <a className={styles.canonicalLink} href={`/surname/${item.slug}`}>
+            {t("result.viewSurname")}
+          </a>
+        ) : null}
       </header>
 
       <figure className={styles.emblemFigure}>
@@ -128,7 +168,7 @@ export function ResultPanel({
               height={302}
               className={styles.emblemImage}
               src={imageUrl}
-              alt={`Original artistic emblem for ${research.surname}`}
+              alt={`${t("result.originalEmblem")} — ${research.surname}`}
             />
           ) : (
             <div className={styles.emblemPlaceholder} aria-live="polite">
@@ -139,16 +179,16 @@ export function ResultPanel({
                     <i />
                     <div className={styles.placeholderShield} />
                   </div>
-                  <strong>Generating original emblem</strong>
+                  <strong>{t("result.generating")}</strong>
                   <div className={styles.generationSteps}>
                     <span className={styles.generationStep}>
-                      Composing symbols
+                      {t("result.composing")}
                     </span>
                     <span className={styles.generationStep}>
-                      Balancing the palette
+                      {t("result.paletteBalance")}
                     </span>
                     <span className={styles.generationStep}>
-                      Rendering the final artwork
+                      {t("result.rendering")}
                     </span>
                   </div>
                 </>
@@ -158,14 +198,15 @@ export function ResultPanel({
                   <span>
                     {emblem?.status === "error"
                       ? emblem.message
-                      : "Emblem not generated"}
+                      : t("result.notGenerated")}
                   </span>
                 </>
               )}
             </div>
           )}
           <span className={styles.imageCaption}>
-            original emblem · {visualBrief.emblemType.replaceAll("-", " ")}
+            {t("result.originalEmblem")} ·{" "}
+            {visualBrief.emblemType.replaceAll("-", " ")}
           </span>
         </div>
         <figcaption className={styles.figureActions}>
@@ -177,7 +218,7 @@ export function ResultPanel({
               emblem?.status === "ready" && onDownload(emblem.emblem)
             }
           >
-            Download PNG
+            {t("result.download")}
           </button>
           <button
             className={styles.secondaryButton}
@@ -185,41 +226,56 @@ export function ResultPanel({
             disabled={emblem?.status === "loading"}
             onClick={onRegenerate}
           >
-            Create another version
+            {t("result.regenerate")}
           </button>
           {emblem?.status === "ready" && emblem.emblem.id ? (
             <a
               className={styles.secondaryButton}
-              href={`/e/${emblem.emblem.id}`}
+              href={emblemSharePath(research.surname, emblem.emblem.id)}
               target="_blank"
               rel="noreferrer"
             >
-              Share
+              {t("result.openShare")}
             </a>
-          ) : null}
+          ) : (
+            <button
+              className={styles.secondaryButton}
+              type="button"
+              disabled={emblem?.status !== "ready" || shareStatus === "sharing"}
+              onClick={() => emblem?.status === "ready" && share(emblem.emblem)}
+            >
+              {shareStatus === "sharing"
+                ? t("result.creatingLink")
+                : t("result.share")}
+            </button>
+          )}
         </figcaption>
+        {shareStatus === "error" ? (
+          <small className={styles.shareError}>{t("result.shareFailed")}</small>
+        ) : null}
       </figure>
 
       <div className={styles.claimGrid}>
         <Claim
-          label="Etymology"
-          value={
-            research.etymology.value || "No sufficient evidence was found."
-          }
+          label={t("result.etymology")}
+          value={research.etymology.value || t("common.noEvidence")}
           confidence={research.etymology.confidence}
           explanation={research.etymology.explanation}
         />
         <Claim
-          label="Probable origin"
-          value={placeLabel(research.probableOrigin.value)}
+          label={t("result.probableOrigin")}
+          value={placeLabel(
+            research.probableOrigin.value,
+            t("common.notEstablished"),
+          )}
           confidence={research.probableOrigin.confidence}
           explanation={research.probableOrigin.explanation}
         />
         <Claim
-          label="Earliest reference found"
+          label={t("result.earliest")}
           value={
             research.earliestReference.value?.description ||
-            "No sufficient evidence was found."
+            t("common.noEvidence")
           }
           confidence={research.earliestReference.confidence}
           explanation={research.earliestReference.explanation}
@@ -228,9 +284,12 @@ export function ResultPanel({
 
       {research.familyBranch ? (
         <section>
-          <span className={styles.eyebrow}>User-declared family branch</span>
+          <span className={styles.eyebrow}>{t("result.familyBranch")}</span>
           <p className={styles.bodyCopy}>
-            {placeLabel(research.familyBranch.place)}
+            {placeLabel(
+              research.familyBranch.place,
+              t("common.notEstablished"),
+            )}
             {research.familyBranch.approximatePeriod
               ? ` · ${research.familyBranch.approximatePeriod}`
               : ""}
@@ -243,7 +302,7 @@ export function ResultPanel({
 
       {research.variants.value?.length ? (
         <section>
-          <span className={styles.eyebrow}>Spelling variants</span>
+          <span className={styles.eyebrow}>{t("result.variants")}</span>
           <div className={styles.pills}>
             {research.variants.value.map((variant) => (
               <span className={styles.pill} key={variant}>
@@ -255,7 +314,7 @@ export function ResultPanel({
       ) : null}
 
       <section>
-        <span className={styles.eyebrow}>Suggested symbols</span>
+        <span className={styles.eyebrow}>{t("result.symbols")}</span>
         <div className={styles.symbolGrid}>
           {[...visualBrief.primarySymbols, ...visualBrief.secondarySymbols].map(
             (symbol, index) => (
@@ -274,7 +333,7 @@ export function ResultPanel({
       </section>
 
       <section>
-        <span className={styles.eyebrow}>Emblem palette</span>
+        <span className={styles.eyebrow}>{t("result.palette")}</span>
         <div className={styles.paletteList}>
           {visualBrief.colors.map((color) => (
             <div key={color.hex}>
@@ -292,19 +351,21 @@ export function ResultPanel({
       <blockquote className={styles.interpretation}>
         <p>“{visualBrief.rationale}”</p>
         <span className={styles.interpretationLabel}>
-          ARTISTIC INTERPRETATION
+          {t("result.interpretation")}
         </span>
       </blockquote>
 
       {research.currentDistribution.length ? (
         <section>
-          <span className={styles.eyebrow}>Current distribution</span>
+          <span className={styles.eyebrow}>{t("result.distribution")}</span>
           <ul className={styles.notesList}>
             {research.currentDistribution.map((entry, index) => (
-              <li key={`${placeLabel(entry.place)}-${index}`}>
+              <li
+                key={`${placeLabel(entry.place, t("common.notEstablished"))}-${index}`}
+              >
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <p>
-                  {placeLabel(entry.place)}
+                  {placeLabel(entry.place, t("common.notEstablished"))}
                   {entry.frequency ? ` — ${entry.frequency}` : ""}
                   {entry.referenceYear ? ` (${entry.referenceYear})` : ""}
                 </p>
@@ -316,7 +377,9 @@ export function ResultPanel({
 
       {research.contradictions.length ? (
         <section className={styles.warningBox}>
-          <span className={styles.eyebrowBurgundy}>Source contradictions</span>
+          <span className={styles.eyebrowBurgundy}>
+            {t("result.contradictions")}
+          </span>
           {research.contradictions.map((contradiction) => (
             <p key={contradiction}>{contradiction}</p>
           ))}
@@ -325,9 +388,7 @@ export function ResultPanel({
 
       {research.heraldicReferences.length ? (
         <section>
-          <span className={styles.eyebrow}>
-            Lineage-specific heraldic references
-          </span>
+          <span className={styles.eyebrow}>{t("result.heraldry")}</span>
           {research.heraldicReferences.map((reference, index) => (
             <div
               className={styles.referenceNote}
@@ -341,7 +402,7 @@ export function ResultPanel({
       ) : null}
 
       <section className={styles.sources}>
-        <span className={styles.eyebrow}>Sources consulted</span>
+        <span className={styles.eyebrow}>{t("result.sources")}</span>
         <ul>
           {[...sources.values()].map((source) => (
             <li key={source.url}>

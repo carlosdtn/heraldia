@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getEmblemImageBytes } from "@/lib/storage/emblem-store";
+import { getEmblem, getEmblemImageBytes } from "@/lib/storage/emblem-store";
 
 export const runtime = "nodejs";
 
@@ -9,6 +9,8 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const emblem = await getEmblem(id);
+  if (!emblem) return new NextResponse(null, { status: 404 });
   const bytes = await getEmblemImageBytes(id);
   if (!bytes) return new NextResponse(null, { status: 404 });
 

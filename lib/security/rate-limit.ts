@@ -5,7 +5,7 @@ import { createHash, createHmac } from "node:crypto";
 import { getEnv, getSupabaseRateLimitConfig } from "@/lib/config/env";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
-export type LimitKind = "research" | "image";
+export type LimitKind = "research" | "image" | "publish";
 type LimitReason = "DAILY_LIMIT" | "COOLDOWN" | "CONCURRENT_LIMIT";
 type Bucket = {
   day: string;
@@ -86,16 +86,16 @@ export function clientRateLimitKey(request: Request, secret?: string) {
 
 function dailyLimit(kind: LimitKind) {
   const env = getEnv();
-  return kind === "image"
-    ? env.MAX_IMAGE_REQUESTS_PER_DAY
-    : env.MAX_RESEARCH_REQUESTS_PER_DAY;
+  if (kind === "image") return env.MAX_IMAGE_REQUESTS_PER_DAY;
+  if (kind === "publish") return env.MAX_PUBLISH_REQUESTS_PER_DAY;
+  return env.MAX_RESEARCH_REQUESTS_PER_DAY;
 }
 
 function cooldownSeconds(kind: LimitKind) {
   const env = getEnv();
-  return kind === "image"
-    ? env.IMAGE_REQUEST_COOLDOWN_SECONDS
-    : env.RESEARCH_REQUEST_COOLDOWN_SECONDS;
+  if (kind === "image") return env.IMAGE_REQUEST_COOLDOWN_SECONDS;
+  if (kind === "publish") return env.PUBLISH_REQUEST_COOLDOWN_SECONDS;
+  return env.RESEARCH_REQUEST_COOLDOWN_SECONDS;
 }
 
 function maxConcurrent(kind: LimitKind) {

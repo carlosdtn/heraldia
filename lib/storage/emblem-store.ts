@@ -21,6 +21,8 @@ const emblemRowSchema = z.object({
   style: z.string(),
   visual_brief: visualBriefSchema,
   model: z.string(),
+  emblem_kind: z.enum(["canonical", "personal"]),
+  shareable_at: z.iso.datetime({ offset: true }).nullable(),
   created_at: z.iso.datetime({ offset: true }),
 });
 
@@ -33,12 +35,14 @@ function objectPath(id: string) {
 // Saving is best-effort: the emblem has already been generated and returned
 // to the caller by the time this runs, so a persistence failure must not fail
 // the request. It only means no share link is available for this emblem.
-export async function saveEmblem(input: {
+async function insertEmblem(input: {
   surname: string;
   style: HeraldiaStyle;
   visualBrief: VisualBrief;
   model: string;
   imageBase64: string;
+  kind: "canonical" | "personal";
+  shareableAt: string | null;
 }): Promise<string | null> {
   try {
     const admin = createSupabaseAdmin();
@@ -50,6 +54,8 @@ export async function saveEmblem(input: {
         style: input.style,
         visual_brief: input.visualBrief,
         model: input.model,
+        emblem_kind: input.kind,
+        shareable_at: input.shareableAt,
       })
       .select("id")
       .single();
@@ -80,6 +86,32 @@ export async function saveEmblem(input: {
   }
 }
 
+// Canonical images are shared cache artifacts derived only from the shared
+// visual brief. They can be reused for the same surname+style, but do not get
+// a public /e/[id] page unless a visitor explicitly publishes a copy.
+export function saveCanonicalEmblem(
+  input: Omit<Parameters<typeof insertEmblem>[0], "kind" | "shareableAt">,
+) {
+  return insertEmblem({
+    ...input,
+    kind: "canonical",
+    shareableAt: null,
+  });
+}
+
+// Personal generations cross the public boundary only through this function,
+// called by the explicit Share action. The stored visual brief cannot contain
+// family context, and the PNG lives in the private Storage bucket.
+export function publishEmblem(
+  input: Omit<Parameters<typeof insertEmblem>[0], "kind" | "shareableAt">,
+) {
+  return insertEmblem({
+    ...input,
+    kind: "personal",
+    shareableAt: new Date().toISOString(),
+  });
+}
+
 // The first row ever created for a given (surname, style) is treated as the
 // canonical, reusable answer, so a repeat request for the same pair -- from
 // anyone, not just the original requester -- can skip the model entirely.
@@ -91,9 +123,12 @@ export async function findCanonicalEmblem(
   try {
     const { data, error } = await createSupabaseAdmin()
       .from("heraldia_emblems")
-      .select("id, surname, style, visual_brief, model, created_at")
+      .select(
+        "id, surname, style, visual_brief, model, emblem_kind, shareable_at, created_at",
+      )
       .eq("normalized_surname", normalizedSurname)
       .eq("style", style)
+      .eq("emblem_kind", "canonical")
       .order("created_at", { ascending: true })
       .limit(1)
       .maybeSingle();
@@ -110,8 +145,11 @@ async function fetchEmblemRow(id: string): Promise<EmblemRecord | null> {
   try {
     const { data, error } = await createSupabaseAdmin()
       .from("heraldia_emblems")
-      .select("id, surname, style, visual_brief, model, created_at")
+      .select(
+        "id, surname, style, visual_brief, model, emblem_kind, shareable_at, created_at",
+      )
       .eq("id", id)
+      .not("shareable_at", "is", null)
       .maybeSingle();
     if (error || !data) return null;
     const parsed = emblemRowSchema.safeParse(data);

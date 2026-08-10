@@ -45,6 +45,15 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
+.headerMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+.headerMeta .headerTagline {
+  padding-bottom: 0;
+}
 .hero {
   display: grid;
   justify-items: center;
@@ -492,6 +501,13 @@
   color: #56503f;
   font-size: 13.5px;
 }
+.canonicalLink {
+  display: inline-block;
+  margin-top: 10px;
+  color: #2e4636;
+  font-size: 12px;
+  text-underline-offset: 3px;
+}
 .dot {
   width: 3px;
   height: 3px;
@@ -678,6 +694,12 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
+}
+.shareError {
+  display: block;
+  margin-top: 10px;
+  color: #6e2634;
+  text-align: center;
 }
 .primaryDarkButton,
 .secondaryButton {
@@ -952,6 +974,47 @@
 .clearButton {
   display: block;
   margin: 18px auto 0;
+}
+.siteFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 96px;
+  padding-top: 24px;
+  border-top: 1px solid #dfd6c2;
+  color: #8a8274;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.siteFooter a {
+  color: #56503f;
+  font-weight: 500;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+.siteFooter a:hover {
+  color: #2e4636;
+  text-decoration: underline;
+}
+.brandCredit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.personalMark {
+  width: 12px;
+  height: 14px;
+  opacity: 0.72;
+}
+.crafterMark {
+  width: 14px;
+  height: 14px;
+  opacity: 0.72;
+}
+.footerSeparator {
+  color: #b4aa96;
 }
 
 @keyframes rise {

@@ -59,6 +59,8 @@ export type Database = {
           style: string;
           visual_brief: unknown;
           model: string;
+          emblem_kind: "canonical" | "personal";
+          shareable_at: string | null;
           created_at: string;
         };
         Insert: {
@@ -68,6 +70,8 @@ export type Database = {
           style: string;
           visual_brief: unknown;
           model: string;
+          emblem_kind?: "canonical" | "personal";
+          shareable_at?: string | null;
           created_at?: string;
         };
         Update: {
@@ -76,6 +80,8 @@ export type Database = {
           style?: string;
           visual_brief?: unknown;
           model?: string;
+          emblem_kind?: "canonical" | "personal";
+          shareable_at?: string | null;
           created_at?: string;
         };
         Relationships: [];
@@ -102,6 +108,28 @@ export type Database = {
           research_model?: string;
           created_at?: string;
           expires_at?: string;
+        };
+        Relationships: [];
+      };
+      heraldia_surname_pages: {
+        Row: {
+          normalized_surname: string;
+          slug: string;
+          display_surname: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          normalized_surname: string;
+          slug: string;
+          display_surname: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          slug?: string;
+          display_surname?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };
@@ -168,6 +196,29 @@ export type Database = {
           p_ttl_days: number;
         };
         Returns: undefined;
+      };
+      register_heraldia_surname_page: {
+        Args: {
+          p_normalized_surname: string;
+          p_display_surname: string;
+          p_base_slug: string;
+        };
+        Returns: string;
+      };
+      read_heraldia_surname_page: {
+        Args: { p_slug: string };
+        Returns: Array<{
+          slug: string;
+          normalized_surname: string;
+          display_surname: string;
+          research: unknown | null;
+          research_created_at: string | null;
+          research_expires_at: string | null;
+        }>;
+      };
+      list_heraldia_surname_pages: {
+        Args: Record<string, never>;
+        Returns: Array<{ slug: string; updated_at: string }>;
       };
     };
     Enums: Record<string, never>;

@@ -1,0 +1,97 @@
+.page {
+  min-height: 100vh;
+  background: #f6f2e9;
+  color: #22201c;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 24px 100px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  color: #56503f;
+  font-family: var(--font-garamond), serif;
+  font-size: 18px;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.page article {
+  margin-top: 72px;
+}
+
+.eyebrow {
+  color: #6e2634;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.page h1 {
+  margin: 14px 0 22px;
+  font-family: var(--font-garamond), serif;
+  font-size: clamp(40px, 7vw, 60px);
+  font-weight: 400;
+}
+
+.intro {
+  color: #56503f;
+  font-family: var(--font-garamond), serif;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+.page section {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid #dfd6c2;
+}
+
+.page h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-garamond), serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.page p {
+  line-height: 1.72;
+}
+
+.contact {
+  margin-top: 44px;
+  padding: 18px;
+  background: #fbf8f1;
+  border: 1px solid #dfd6c2;
+}
+
+.page a {
+  color: #2e4636;
+  text-underline-offset: 3px;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 28px;
+}
+
+@media (max-width: 620px) {
+  .container {
+    padding: 28px 16px 72px;
+  }
+
+  .page article {
+    margin-top: 52px;
+  }
+}

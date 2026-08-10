@@ -5,9 +5,19 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { ResultPanel } from "@/components/heraldia/result-panel";
+import { useI18n } from "@/components/i18n/language-provider";
+import { LanguageToggle } from "@/components/i18n/language-toggle";
+import { RateLimitModal } from "@/components/ui/rate-limit-modal";
+import {
+  ApiRequestError,
+  isRateLimitError,
+  responseJson,
+} from "@/lib/client/api-error";
+import type { MessageKey } from "@/lib/i18n/messages";
 import {
   type GeneratedEmblem,
   generatedEmblemSchema,
+  publishEmblemResponseSchema,
   type ResearchItem,
   researchResponseSchema,
 } from "@/lib/schemas/generation";
@@ -15,7 +25,6 @@ import {
   type HeraldiaInput,
   type HeraldiaStyle,
   heraldiaInputSchema,
-  STYLE_LABELS,
   STYLE_VALUES,
 } from "@/lib/schemas/input";
 import {
@@ -26,6 +35,11 @@ import {
 
 import styles from "./heraldia.module.css";
 
+function MapLoading() {
+  const { t } = useI18n();
+  return <div className={styles.mapLoading}>{t("loading.map")}</div>;
+}
+
 const SurnameOriginMap = dynamic(
   () =>
     import("@/components/heraldia/surname-origin-map").then(
@@ -33,7 +47,7 @@ const SurnameOriginMap = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <div className={styles.mapLoading}>Preparing the map…</div>,
+    loading: () => <MapLoading />,
   },
 );
 
@@ -60,21 +74,30 @@ const EMPTY_FORM: FormState = {
   style: "traditional-heraldic",
 };
 
-const LOADING_MESSAGES = [
-  "Searching for the probable origin…",
-  "Comparing independent sources…",
-  "Separating evidence from inference…",
-  "Building the visual brief…",
-];
+const STYLE_MESSAGE_KEYS: Record<HeraldiaStyle, MessageKey> = {
+  "traditional-heraldic": "style.traditional-heraldic",
+  "iberian-medieval": "style.iberian-medieval",
+  "contemporary-minimal": "style.contemporary-minimal",
+  "epic-fantasy": "style.epic-fantasy",
+};
 
-async function responseJson(response: Response) {
-  const body = (await response.json()) as { message?: string };
-  if (!response.ok)
-    throw new Error(body.message || "The request could not be completed.");
-  return body;
-}
+const ERROR_MESSAGE_KEYS: Record<string, MessageKey> = {
+  RESEARCH_FAILED: "error.RESEARCH_FAILED",
+  RESEARCH_TIMEOUT: "error.RESEARCH_TIMEOUT",
+  CONFIGURATION_ERROR: "error.CONFIGURATION_ERROR",
+  IMAGE_GENERATION_FAILED: "error.IMAGE_GENERATION_FAILED",
+  INVALID_REQUEST: "error.INVALID_REQUEST",
+  PUBLISH_FAILED: "error.PUBLISH_FAILED",
+};
 
 export function HeraldiaApp() {
+  const { t } = useI18n();
+  const loadingMessages = [
+    t("loading.origin"),
+    t("loading.sources"),
+    t("loading.evidence"),
+    t("loading.brief"),
+  ];
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [results, setResults] = useState<ResearchItem[]>([]);
   const [emblems, setEmblems] = useState<Record<string, EmblemState>>({});
@@ -84,6 +107,9 @@ export function HeraldiaApp() {
   const [loadingStep, setLoadingStep] = useState(0);
   const [error, setError] = useState("");
   const [storageWarning, setStorageWarning] = useState("");
+  const [rateLimitError, setRateLimitError] = useState<ApiRequestError | null>(
+    null,
+  );
 
   useEffect(() => {
     const draft = loadLocalDraft();
@@ -115,10 +141,7 @@ export function HeraldiaApp() {
   useEffect(() => {
     if (phase !== "researching") return;
     const timer = window.setInterval(
-      () =>
-        setLoadingStep((current) =>
-          Math.min(current + 1, LOADING_MESSAGES.length - 1),
-        ),
+      () => setLoadingStep((current) => Math.min(current + 1, 3)),
       1800,
     );
     return () => window.clearInterval(timer);
@@ -154,11 +177,7 @@ export function HeraldiaApp() {
       results: nextResults,
       emblems: ready,
     });
-    setStorageWarning(
-      saved
-        ? ""
-        : "The browser could not save every result. Download images before leaving.",
-    );
+    setStorageWarning(saved ? "" : t("results.storageWarning"));
   }
 
   async function generateOne(
@@ -192,8 +211,12 @@ export function HeraldiaApp() {
         return next;
       });
     } catch (reason) {
-      const message =
-        reason instanceof Error ? reason.message : "Image generation failed.";
+      if (isRateLimitError(reason)) setRateLimitError(reason);
+      const key =
+        reason instanceof ApiRequestError
+          ? ERROR_MESSAGE_KEYS[reason.code]
+          : undefined;
+      const message = key ? t(key) : t("error.imageFailed");
       setEmblems((current) => ({
         ...current,
         [item.surname]: { status: "error", message },
@@ -208,9 +231,7 @@ export function HeraldiaApp() {
     try {
       input = buildInput();
     } catch {
-      setError(
-        "Enter a valid surname using letters, spaces, hyphens, or apostrophes.",
-      );
+      setError(t("form.invalidSurname"));
       return;
     }
 
@@ -237,9 +258,58 @@ export function HeraldiaApp() {
       );
       setPhase("done");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Research failed.");
+      if (isRateLimitError(reason)) {
+        setRateLimitError(reason);
+        setError("");
+      } else {
+        const key =
+          reason instanceof ApiRequestError
+            ? ERROR_MESSAGE_KEYS[reason.code]
+            : undefined;
+        setError(key ? t(key) : t("error.researchFailed"));
+      }
       setPhase("idle");
     }
+  }
+
+  async function shareEmblem(emblem: GeneratedEmblem, style: HeraldiaStyle) {
+    let published: ReturnType<typeof publishEmblemResponseSchema.parse>;
+    try {
+      const response = await fetch("/api/publish-emblem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          surname: emblem.surname,
+          imageBase64: emblem.imageBase64,
+          mimeType: emblem.mimeType,
+          model: emblem.model,
+          visualBrief: emblem.visualBrief,
+          style,
+        }),
+      });
+      published = publishEmblemResponseSchema.parse(
+        await responseJson(response),
+      );
+    } catch (error) {
+      if (isRateLimitError(error)) {
+        setRateLimitError(error);
+        return;
+      }
+      throw error;
+    }
+    setEmblems((current) => {
+      const state = current[emblem.surname];
+      if (state?.status !== "ready") return current;
+      const next = {
+        ...current,
+        [emblem.surname]: {
+          status: "ready" as const,
+          emblem: { ...state.emblem, id: published.id },
+        },
+      };
+      persist(buildInput(), results, next);
+      return next;
+    });
   }
 
   function download(emblem: GeneratedEmblem) {
@@ -284,39 +354,37 @@ export function HeraldiaApp() {
             />
             <span>Heraldia</span>
           </div>
-          <span className={styles.headerTagline}>
-            Contemporary heraldic archive
-          </span>
+          <div className={styles.headerMeta}>
+            <span className={styles.headerTagline}>{t("header.tagline")}</span>
+            <LanguageToggle />
+          </div>
         </header>
 
         <section className={styles.hero}>
-          <span className={styles.heroEyebrow}>Original emblems</span>
+          <span className={styles.heroEyebrow}>{t("hero.eyebrow")}</span>
           <h1>
-            One surname.
+            {t("hero.title")}
             <br />
-            <em>A visual history.</em>
+            <em>{t("hero.emphasis")}</em>
           </h1>
-          <p>
-            Explore the probable context of your surname and create an original
-            emblem inspired by its history.
-          </p>
+          <p>{t("hero.description")}</p>
         </section>
 
-        <section className={styles.formCard} aria-label="Surname research form">
+        <section className={styles.formCard} aria-label={t("form.aria")}>
           <div className={styles.formGrid}>
             <label>
-              <span>Surname</span>
+              <span>{t("form.surname")}</span>
               <input
                 value={form.surname}
                 onChange={(event) =>
                   setForm({ ...form, surname: event.target.value })
                 }
-                placeholder="Noriega"
+                placeholder="Quispe"
                 maxLength={60}
               />
             </label>
             <label>
-              <span>Family country or region · optional</span>
+              <span>{t("form.country")}</span>
               <input
                 value={form.countryOrRegion}
                 onChange={(event) =>
@@ -327,7 +395,7 @@ export function HeraldiaApp() {
               />
             </label>
             <label>
-              <span>Province or department · optional</span>
+              <span>{t("form.province")}</span>
               <input
                 value={form.provinceOrDepartment}
                 onChange={(event) =>
@@ -338,31 +406,31 @@ export function HeraldiaApp() {
               />
             </label>
             <label>
-              <span>Locality · optional</span>
+              <span>{t("form.locality")}</span>
               <input
                 value={form.locality}
                 onChange={(event) =>
                   setForm({ ...form, locality: event.target.value })
                 }
-                placeholder="Family locality"
+                placeholder={t("form.localityPlaceholder")}
                 maxLength={80}
               />
             </label>
             <label>
-              <span>Approximate year or century · optional</span>
+              <span>{t("form.period")}</span>
               <input
                 value={form.approximatePeriod}
                 onChange={(event) =>
                   setForm({ ...form, approximatePeriod: event.target.value })
                 }
-                placeholder="Around 1880"
+                placeholder={t("form.periodPlaceholder")}
                 maxLength={40}
               />
             </label>
           </div>
 
           <fieldset>
-            <legend>Visual style</legend>
+            <legend>{t("form.style")}</legend>
             <div className={styles.styleOptions}>
               {STYLE_VALUES.map((style) => (
                 <button
@@ -372,7 +440,7 @@ export function HeraldiaApp() {
                   className={form.style === style ? styles.styleActive : ""}
                   onClick={() => setForm({ ...form, style })}
                 >
-                  {STYLE_LABELS[style]}
+                  {t(STYLE_MESSAGE_KEYS[style])}
                 </button>
               ))}
             </div>
@@ -386,10 +454,10 @@ export function HeraldiaApp() {
               onClick={submit}
             >
               {isBusy
-                ? "Working…"
+                ? t("form.working")
                 : results.length
-                  ? "Research again"
-                  : "Discover my surname"}
+                  ? t("form.researchAgain")
+                  : t("form.discover")}
             </button>
             <button
               className={styles.exampleButton}
@@ -397,21 +465,16 @@ export function HeraldiaApp() {
               onClick={() =>
                 setForm({
                   ...EMPTY_FORM,
-                  surname: "Noriega",
+                  surname: "Quispe",
                   countryOrRegion: "Peru",
                 })
               }
             >
-              Try Noriega
+              {t("form.tryExample")}
             </button>
             {error ? <span className={styles.formError}>{error}</span> : null}
           </div>
-          <p className={styles.privacyLine}>
-            Your surname and family context are sent to the research provider.
-            Visual briefs are sent to OpenAI. Each generated emblem is saved so
-            it can be shared via a public link — your family context is never
-            included.
-          </p>
+          <p className={styles.privacyLine}>{t("form.privacy")}</p>
         </section>
 
         {isBusy && results.length === 0 ? (
@@ -422,9 +485,9 @@ export function HeraldiaApp() {
               <div />
               <div />
             </div>
-            <p>{LOADING_MESSAGES[loadingStep]}</p>
+            <p>{loadingMessages[loadingStep]}</p>
             <div className={styles.loadingDots}>
-              {LOADING_MESSAGES.map((message, index) => (
+              {loadingMessages.map((message, index) => (
                 <span
                   className={`${styles.loadingDot} ${index <= loadingStep ? styles.dotActive : ""}`}
                   key={message}
@@ -439,7 +502,7 @@ export function HeraldiaApp() {
             <div className={styles.resultsTitle}>
               <h2>{results.map((item) => item.surname).join(" · ")}</h2>
               <span className={styles.resultsTitleMeta}>
-                {STYLE_LABELS[form.style]}
+                {t(STYLE_MESSAGE_KEYS[form.style])}
               </span>
             </div>
             <SurnameOriginMap items={fulfilled} />
@@ -451,6 +514,7 @@ export function HeraldiaApp() {
                   index={index}
                   emblem={emblems[item.surname]}
                   onDownload={download}
+                  onShare={(emblem) => shareEmblem(emblem, form.style)}
                   onRegenerate={() =>
                     generateOne(item, buildInput(), results, true)
                   }
@@ -461,16 +525,15 @@ export function HeraldiaApp() {
                 .map((item) => (
                   <article className={styles.failedPanel} key={item.surname}>
                     <h3>{item.surname}</h3>
-                    <p>{item.error.message}</p>
+                    <p>
+                      {ERROR_MESSAGE_KEYS[item.error.code]
+                        ? t(ERROR_MESSAGE_KEYS[item.error.code])
+                        : item.error.message}
+                    </p>
                   </article>
                 ))}
             </div>
-            <p className={styles.disclaimer}>
-              These emblems are original artistic interpretations inspired by
-              probable historical and cultural context. Sharing a surname does
-              not establish descent from a lineage or rights to a historical
-              coat of arms.
-            </p>
+            <p className={styles.disclaimer}>{t("results.disclaimer")}</p>
             {storageWarning ? (
               <p className={styles.storageWarning}>{storageWarning}</p>
             ) : null}
@@ -479,10 +542,56 @@ export function HeraldiaApp() {
               type="button"
               onClick={clearDraft}
             >
-              Clear local draft
+              {t("results.clear")}
             </button>
           </section>
         ) : null}
+
+        <footer className={styles.siteFooter}>
+          <span>{t("footer.builtBy")}</span>
+          <a
+            className={styles.brandCredit}
+            href="https://www.carlostarmeno.com/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Image
+              className={styles.personalMark}
+              src="/brands/carlos-tarmeno-mark.svg"
+              alt=""
+              width={12}
+              height={14}
+            />
+            Carlos Tarmeno
+          </a>
+          <span className={styles.footerSeparator} aria-hidden="true">
+            ·
+          </span>
+          <span>{t("footer.collaboration")}</span>
+          <a
+            className={styles.brandCredit}
+            href="https://crafter.run/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Image
+              className={styles.crafterMark}
+              src="/brands/crafter-station-mark.svg"
+              alt=""
+              width={14}
+              height={14}
+            />
+            Crafter Station
+          </a>
+          <span className={styles.footerSeparator} aria-hidden="true">
+            ·
+          </span>
+          <a href="/privacy">{t("footer.privacy")}</a>
+        </footer>
+        <RateLimitModal
+          error={rateLimitError}
+          onClose={() => setRateLimitError(null)}
+        />
       </div>
     </div>
   );

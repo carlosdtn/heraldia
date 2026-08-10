@@ -44,6 +44,7 @@ const envSchema = z.object({
   RESEARCH_CACHE_TTL_DAYS: z.coerce.number().int().positive().default(30),
   MAX_RESEARCH_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(10),
   MAX_IMAGE_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(5),
+  MAX_PUBLISH_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(10),
   IMAGE_REQUEST_COOLDOWN_SECONDS: z.coerce
     .number()
     .int()
@@ -54,6 +55,11 @@ const envSchema = z.object({
     .int()
     .nonnegative()
     .default(30),
+  PUBLISH_REQUEST_COOLDOWN_SECONDS: z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .default(5),
   // Must stay at 1 for the cooldown to be airtight: the cooldown is only
   // evaluated when no lease is active, so allowing N concurrent leases lets N
   // requests through before the first cooldown window ever starts.

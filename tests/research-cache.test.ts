@@ -76,7 +76,7 @@ beforeEach(() => {
 
 describe("research cache", () => {
   test("never writes user-declared family context to the shared tier", async () => {
-    const research = sampleResearch("Tarmeno", familyContext);
+    const research = sampleResearch("Salazar", familyContext);
     expect(research.familyBranch).not.toBeNull();
 
     await writeCachedResearch(research);
@@ -91,58 +91,58 @@ describe("research cache", () => {
   });
 
   test("keys the shared tier on the normalized surname alone", async () => {
-    await writeCachedResearch(sampleResearch("Tarmeno", familyContext));
+    await writeCachedResearch(sampleResearch("Salazar", familyContext));
 
     const write = calls.find(
       (call) => call.name === "write_heraldia_research_cache",
     );
-    expect(write?.args.p_normalized_surname).toBe("tarmeno");
+    expect(write?.args.p_normalized_surname).toBe("salazar");
   });
 
   test("treats an entry that fails the current schema as a miss", async () => {
-    readResult = { surname: "Tarmeno", unexpected: true };
-    expect(await readCachedResearch("tarmeno")).toBeNull();
+    readResult = { surname: "Salazar", unexpected: true };
+    expect(await readCachedResearch("salazar")).toBeNull();
   });
 
   test("returns a parseable entry", async () => {
-    readResult = { ...sampleResearch("Tarmeno", familyContext) };
-    const cached = await readCachedResearch("tarmeno");
-    expect(cached?.normalizedSurname).toBe("tarmeno");
+    readResult = { ...sampleResearch("Salazar", familyContext) };
+    const cached = await readCachedResearch("salazar");
+    expect(cached?.normalizedSurname).toBe("salazar");
   });
 
   test("does not touch the database when disabled", async () => {
     process.env.RESEARCH_CACHE_ENABLED = "false";
-    expect(await readCachedResearch("tarmeno")).toBeNull();
-    await writeCachedResearch(sampleResearch("Tarmeno", familyContext));
+    expect(await readCachedResearch("salazar")).toBeNull();
+    await writeCachedResearch(sampleResearch("Salazar", familyContext));
     expect(calls).toHaveLength(0);
   });
 });
 
 describe("visual brief cache", () => {
   test("keys on surname and style together", async () => {
-    const research = sampleResearch("Tarmeno", familyContext);
+    const research = sampleResearch("Salazar", familyContext);
     const brief = await buildVisualBrief(research, "iberian-medieval");
 
-    await writeCachedVisualBrief("tarmeno", "iberian-medieval", brief);
+    await writeCachedVisualBrief("salazar", "iberian-medieval", brief);
 
     const write = calls.find(
       (call) => call.name === "write_heraldia_visual_brief_cache",
     );
-    expect(write?.args.p_normalized_surname).toBe("tarmeno");
+    expect(write?.args.p_normalized_surname).toBe("salazar");
     expect(write?.args.p_style).toBe("iberian-medieval");
   });
 
   test("treats an entry that fails the current schema as a miss", async () => {
-    readResult = { surname: "Tarmeno", emblemType: "not-a-real-type" };
+    readResult = { surname: "Salazar", emblemType: "not-a-real-type" };
     expect(
-      await readCachedVisualBrief("tarmeno", "iberian-medieval"),
+      await readCachedVisualBrief("salazar", "iberian-medieval"),
     ).toBeNull();
   });
 
   test("does not touch the database when disabled", async () => {
     process.env.RESEARCH_CACHE_ENABLED = "false";
     expect(
-      await readCachedVisualBrief("tarmeno", "iberian-medieval"),
+      await readCachedVisualBrief("salazar", "iberian-medieval"),
     ).toBeNull();
     expect(calls).toHaveLength(0);
   });
